@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Chapter 4 Preprocessing and Quality Control | Episignature Detection: A Practical Tutorial</title>
+<meta name="author" content="Albert Alegret-García, Alejandro Cáceres, Luis A. Pérez-Jurado, and Juan R. González">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="Chapter 4 Preprocessing and Quality Control | Episignature Detection: A Practical Tutorial">
+<meta property="og:type" content="book">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 4 Preprocessing and Quality Control | Episignature Detection: A Practical Tutorial">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.6.1/transition.js"></script><script src="libs/bs3compat-0.6.1/tabs.js"></script><script src="libs/bs3compat-0.6.1/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><meta name="theme-color" content="#0f766e">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script defer src="assets/theme-toggle.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="assets/book-style.css">
+<meta name="description" content="The array workflows use the same main preprocessing steps before DMP analysis or classification.  4.1 Read IDAT files RGset &lt;- minfi::read.metharray.exp(base = path_idat) detP &lt;-...">
+<meta property="og:description" content="The array workflows use the same main preprocessing steps before DMP analysis or classification.  4.1 Read IDAT files RGset &lt;- minfi::read.metharray.exp(base = path_idat) detP &lt;-...">
+<meta name="twitter:description" content="The array workflows use the same main preprocessing steps before DMP analysis or classification.  4.1 Read IDAT files RGset &lt;- minfi::read.metharray.exp(base = path_idat) detP &lt;-...">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="From methylation arrays to CpG panels, classifiers, and external validation">Episignature Detection: A Practical Tutorial</a>:
+        <small class="text-muted">From methylation arrays to CpG panels, classifiers, and external validation</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">Preface</a></li>
+<li><a class="" href="primer.html"><span class="header-section-number">1</span> Primer for New Readers</a></li>
+<li><a class="" href="repo-map.html"><span class="header-section-number">2</span> Repository Map</a></li>
+<li><a class="" href="setup-data.html"><span class="header-section-number">3</span> Setup and Data Organization</a></li>
+<li><a class="active" href="preprocessing-qc.html"><span class="header-section-number">4</span> Preprocessing and Quality Control</a></li>
+<li><a class="" href="williams.html"><span class="header-section-number">5</span> Williams Syndrome Workflow</a></li>
+<li><a class="" href="kabuki.html"><span class="header-section-number">6</span> Kabuki Syndrome Workflow</a></li>
+<li><a class="" href="wrapper-functions.html"><span class="header-section-number">7</span> Wrapper Functions</a></li>
+<li><a class="" href="references.html">References</a></li>
+</ul>
+
+        <div class="book-extra">
+          <p><a id="book-repo" href="https://github.com/isglobal-brge/episignatures-tutorial">View book source <i class="fab fa-github"></i></a></p>
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="preprocessing-qc" class="section level1" number="4">
+<h1>
+<span class="header-section-number">4</span> Preprocessing and Quality Control<a class="anchor" aria-label="anchor" href="#preprocessing-qc"><i class="fas fa-link"></i></a>
+</h1>
+<p>The array workflows use the same main preprocessing steps before DMP analysis or classification.</p>
+<div id="read-idat-files" class="section level2" number="4.1">
+<h2>
+<span class="header-section-number">4.1</span> Read IDAT files<a class="anchor" aria-label="anchor" href="#read-idat-files"><i class="fas fa-link"></i></a>
+</h2>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">RGset</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/read.metharray.exp.html">read.metharray.exp</a></span><span class="op">(</span>base <span class="op">=</span> <span class="va">path_idat</span><span class="op">)</span></span>
+<span><span class="va">detP</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/detectionP.html">detectionP</a></span><span class="op">(</span><span class="va">RGset</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="sample-level-detection-p-values" class="section level2" number="4.2">
+<h2>
+<span class="header-section-number">4.2</span> Sample-level detection P values<a class="anchor" aria-label="anchor" href="#sample-level-detection-p-values"><i class="fas fa-link"></i></a>
+</h2>
+<p>Samples with high average detection P values are removed before normalisation.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sample_detP</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="va">detP</span><span class="op">)</span></span>
+<span><span class="va">RGset</span> <span class="op">&lt;-</span> <span class="va">RGset</span><span class="op">[</span>, <span class="va">sample_detP</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">]</span></span></code></pre></div>
+</div>
+<div id="attach-phenotype-data" class="section level2" number="4.3">
+<h2>
+<span class="header-section-number">4.3</span> Attach phenotype data<a class="anchor" aria-label="anchor" href="#attach-phenotype-data"><i class="fas fa-link"></i></a>
+</h2>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">RGset</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  geo_accession <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">sub</a></span><span class="op">(</span><span class="st">"_.*"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">RGset</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  idat_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">RGset</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">pheno</span>, by <span class="op">=</span> <span class="st">"geo_accession"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">`rownames&lt;-`</span><span class="op">(</span><span class="va">.</span><span class="op">$</span><span class="va">geo_accession</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html">DataFrame</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="sex-prediction" class="section level2" number="4.4">
+<h2>
+<span class="header-section-number">4.4</span> Sex prediction<a class="anchor" aria-label="anchor" href="#sex-prediction"><i class="fas fa-link"></i></a>
+</h2>
+<p>Methylation-predicted sex provides a sample-level QC check.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">MSet</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/preprocessNoob.html">preprocessNoob</a></span><span class="op">(</span><span class="va">RGset</span><span class="op">)</span></span>
+<span><span class="va">MSet</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/mapToGenome-methods.html">mapToGenome</a></span><span class="op">(</span><span class="va">MSet</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">predSex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/getSex.html">getSex</a></span><span class="op">(</span><span class="va">MSet</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"geo_accession"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    predSex <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/case_when.html">case_when</a></span><span class="op">(</span></span>
+<span>      <span class="va">predictedSex</span> <span class="op">==</span> <span class="st">"M"</span> <span class="op">~</span> <span class="st">"Male"</span>,</span>
+<span>      <span class="va">predictedSex</span> <span class="op">==</span> <span class="st">"F"</span> <span class="op">~</span> <span class="st">"Female"</span>,</span>
+<span>      <span class="cn">TRUE</span> <span class="op">~</span> <span class="cn">NA_character_</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">geo_accession</span>, <span class="va">predSex</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="normalisation-and-probe-filtering" class="section level2" number="4.5">
+<h2>
+<span class="header-section-number">4.5</span> Normalisation and probe filtering<a class="anchor" aria-label="anchor" href="#normalisation-and-probe-filtering"><i class="fas fa-link"></i></a>
+</h2>
+<p>The Williams discovery workflow uses functional normalisation. The Kabuki preprocessing scripts use the normalisation specified for each dataset.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">GRset</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/preprocessFunnorm.html">preprocessFunnorm</a></span><span class="op">(</span><span class="va">RGset</span>, sex <span class="op">=</span> <span class="va">RGset</span><span class="op">$</span><span class="va">predSex</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">GRset</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/getAnnotation.html">dropLociWithSnps</a></span><span class="op">(</span><span class="va">GRset</span>, maf <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span><span class="va">GRset</span> <span class="op">&lt;-</span> <span class="fu">maxprobes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/maxprobes/man/dropXreactiveLoci.html">dropXreactiveLoci</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">detP_flt</span> <span class="op">&lt;-</span> <span class="va">detP</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span>, <span class="va">GRset</span><span class="op">$</span><span class="va">idat_name</span><span class="op">]</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">detP_flt</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/nrow.html">ncol</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span></span>
+<span><span class="va">GRset</span> <span class="op">&lt;-</span> <span class="va">GRset</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span></span></code></pre></div>
+<p>The shared helper can perform these steps using functional, noob, or quantile normalisation:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">GRset</span> <span class="op">&lt;-</span> <span class="fu">read_idat_minfi</span><span class="op">(</span></span>
+<span>  path_idat <span class="op">=</span> <span class="va">path_idat</span>,</span>
+<span>  pheno <span class="op">=</span> <span class="va">pheno</span>,</span>
+<span>  estimate_cell_counts <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  dataset_name <span class="op">=</span> <span class="va">geo_ID</span>,</span>
+<span>  process_meth <span class="op">=</span> <span class="st">"funnorm"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="blood-cell-composition" class="section level2" number="4.6">
+<h2>
+<span class="header-section-number">4.6</span> Blood-cell composition<a class="anchor" aria-label="anchor" href="#blood-cell-composition"><i class="fas fa-link"></i></a>
+</h2>
+<p>For the Williams DMP model, immune-cell proportions are estimated with <code>FlowSorted.Blood.EPIC</code> and added as covariates <span class="citation">(<a href="references.html#ref-salas2018blood">Salas et al. 2018</a>)</span>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/immunomethylomics/FlowSorted.Blood.EPIC">FlowSorted.Blood.EPIC</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cell_estimates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/FlowSorted.Blood.EPIC/man/estimateCellCounts2.html">estimateCellCounts2</a></span><span class="op">(</span></span>
+<span>  <span class="va">RGset</span>,</span>
+<span>  compositeCellType <span class="op">=</span> <span class="st">"Blood"</span>,</span>
+<span>  processMethod <span class="op">=</span> <span class="st">"preprocessNoob"</span>,</span>
+<span>  probeSelect <span class="op">=</span> <span class="st">"IDOL"</span>,</span>
+<span>  cellTypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"CD8T"</span>, <span class="st">"CD4T"</span>, <span class="st">"NK"</span>, <span class="st">"Bcell"</span>, <span class="st">"Mono"</span>, <span class="st">"Neu"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div id="pca-for-technical-structure-and-outlier-selection" class="section level2" number="4.7">
+<h2>
+<span class="header-section-number">4.7</span> PCA for technical structure and outlier selection<a class="anchor" aria-label="anchor" href="#pca-for-technical-structure-and-outlier-selection"><i class="fas fa-link"></i></a>
+</h2>
+<p>The Williams workflow performs PCA using the 10,000 most variable autosomal CpGs among controls. PC1 and PC2 are then used to flag unusual samples within case/control groups.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">annots</span> <span class="op">&lt;-</span> <span class="fu">array_annots</span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">annots</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">GRset_noXY</span> <span class="op">&lt;-</span> <span class="va">GRset</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">rowData</a></span><span class="op">(</span><span class="va">GRset</span><span class="op">)</span><span class="op">$</span><span class="va">chr</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"chrX"</span>, <span class="st">"chrY"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">variance_betas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span></span>
+<span>  <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/MethylSet-class.html">getM</a></span><span class="op">(</span><span class="va">GRset_noXY</span><span class="op">[</span>, <span class="va">GRset_noXY</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fl">1</span>,</span>
+<span>  <span class="va">var</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">top_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/sort.html">sort</a></span><span class="op">(</span><span class="va">variance_betas</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10000</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">pca_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/prcomp.html">prcomp</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/t.html">t</a></span><span class="op">(</span><span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/MethylSet-class.html">getBeta</a></span><span class="op">(</span><span class="va">GRset_noXY</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">top_var</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  scale. <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pca_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">pca_res</span><span class="op">$</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"geo_accession"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">GRset_noXY</span><span class="op">)</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"geo_accession"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">outliers_df</span> <span class="op">&lt;-</span> <span class="fu">detect_pca_outliers</span><span class="op">(</span><span class="va">pca_df</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+<p>Samples flagged as PCA outliers and the additional randomly selected hold-outs are excluded from Williams DMP discovery and feature selection.</p>
+
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="setup-data.html"><span class="header-section-number">3</span> Setup and Data Organization</a></div>
+<div class="next"><a href="williams.html"><span class="header-section-number">5</span> Williams Syndrome Workflow</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#preprocessing-qc"><span class="header-section-number">4</span> Preprocessing and Quality Control</a></li>
+<li><a class="nav-link" href="#read-idat-files"><span class="header-section-number">4.1</span> Read IDAT files</a></li>
+<li><a class="nav-link" href="#sample-level-detection-p-values"><span class="header-section-number">4.2</span> Sample-level detection P values</a></li>
+<li><a class="nav-link" href="#attach-phenotype-data"><span class="header-section-number">4.3</span> Attach phenotype data</a></li>
+<li><a class="nav-link" href="#sex-prediction"><span class="header-section-number">4.4</span> Sex prediction</a></li>
+<li><a class="nav-link" href="#normalisation-and-probe-filtering"><span class="header-section-number">4.5</span> Normalisation and probe filtering</a></li>
+<li><a class="nav-link" href="#blood-cell-composition"><span class="header-section-number">4.6</span> Blood-cell composition</a></li>
+<li><a class="nav-link" href="#pca-for-technical-structure-and-outlier-selection"><span class="header-section-number">4.7</span> PCA for technical structure and outlier selection</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+<li><a id="book-source" href="https://github.com/isglobal-brge/episignatures-tutorial/blob/main/04-preprocessing-qc.Rmd">View source <i class="fab fa-github"></i></a></li>
+          <li><a id="book-edit" href="https://github.com/isglobal-brge/episignatures-tutorial/edit/main/04-preprocessing-qc.Rmd">Edit this page <i class="fab fa-github"></i></a></li>
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Episignature Detection: A Practical Tutorial</strong>: From methylation arrays to CpG panels, classifiers, and external validation" was written by Albert Alegret-García, Alejandro Cáceres, Luis A. Pérez-Jurado, and Juan R. González. </p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer>
+</body>
+</html>

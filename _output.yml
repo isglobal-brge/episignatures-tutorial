@@ -1,0 +1,14 @@
+bookdown::bs4_book:
+  split_by: chapter
+  theme:
+    primary: "#0f766e"
+  css: assets/book-style.css
+  includes:
+    in_header: assets/header.html
+  repo:
+    base: https://github.com/isglobal-brge/episignatures-tutorial
+    branch: main
+bookdown::pdf_book:
+  toc: true
+  toc_depth: 3
+  number_sections: true

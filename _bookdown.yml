@@ -1,0 +1,21 @@
+﻿book_filename: "episignatures-detection-tutorial"
+output_dir: "docs"
+language:
+  label:
+    fig: "Figure "
+    tab: "Table "
+  ui:
+    chapter_name: "Chapter "
+delete_merged_file: true
+new_session: false
+before_chapter_script: "R/book_setup.R"
+rmd_files:
+  - "index.Rmd"
+  - "01-primer.Rmd"
+  - "02-repository-map.Rmd"
+  - "03-setup-data.Rmd"
+  - "04-preprocessing-qc.Rmd"
+  - "05-williams-workflow.Rmd"
+  - "06-kabuki-workflow.Rmd"
+  - "07-wrapper-functions.Rmd"
+  - "08-references.Rmd"

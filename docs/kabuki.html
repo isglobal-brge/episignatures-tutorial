@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Chapter 6 Kabuki Syndrome Workflow | Episignature Detection: A Practical Tutorial</title>
+<meta name="author" content="Albert Alegret-García, Alejandro Cáceres, Luis A. Pérez-Jurado, and Juan R. González">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="Chapter 6 Kabuki Syndrome Workflow | Episignature Detection: A Practical Tutorial">
+<meta property="og:type" content="book">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 6 Kabuki Syndrome Workflow | Episignature Detection: A Practical Tutorial">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.6.1/transition.js"></script><script src="libs/bs3compat-0.6.1/tabs.js"></script><script src="libs/bs3compat-0.6.1/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><meta name="theme-color" content="#0f766e">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script defer src="assets/theme-toggle.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="assets/book-style.css">
+<meta name="description" content="The Kabuki example starts from a published episignature rather than discovering a new CpG panel. The fixed CpG set is evaluated across independent array cohorts and long-read methylation profiles...">
+<meta property="og:description" content="The Kabuki example starts from a published episignature rather than discovering a new CpG panel. The fixed CpG set is evaluated across independent array cohorts and long-read methylation profiles...">
+<meta name="twitter:description" content="The Kabuki example starts from a published episignature rather than discovering a new CpG panel. The fixed CpG set is evaluated across independent array cohorts and long-read methylation profiles...">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="From methylation arrays to CpG panels, classifiers, and external validation">Episignature Detection: A Practical Tutorial</a>:
+        <small class="text-muted">From methylation arrays to CpG panels, classifiers, and external validation</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">Preface</a></li>
+<li><a class="" href="primer.html"><span class="header-section-number">1</span> Primer for New Readers</a></li>
+<li><a class="" href="repo-map.html"><span class="header-section-number">2</span> Repository Map</a></li>
+<li><a class="" href="setup-data.html"><span class="header-section-number">3</span> Setup and Data Organization</a></li>
+<li><a class="" href="preprocessing-qc.html"><span class="header-section-number">4</span> Preprocessing and Quality Control</a></li>
+<li><a class="" href="williams.html"><span class="header-section-number">5</span> Williams Syndrome Workflow</a></li>
+<li><a class="active" href="kabuki.html"><span class="header-section-number">6</span> Kabuki Syndrome Workflow</a></li>
+<li><a class="" href="wrapper-functions.html"><span class="header-section-number">7</span> Wrapper Functions</a></li>
+<li><a class="" href="references.html">References</a></li>
+</ul>
+
+        <div class="book-extra">
+          <p><a id="book-repo" href="https://github.com/isglobal-brge/episignatures-tutorial">View book source <i class="fab fa-github"></i></a></p>
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="kabuki" class="section level1" number="6">
+<h1>
+<span class="header-section-number">6</span> Kabuki Syndrome Workflow<a class="anchor" aria-label="anchor" href="#kabuki"><i class="fas fa-link"></i></a>
+</h1>
+<p>The Kabuki example starts from a published episignature rather than discovering a new CpG panel. The fixed CpG set is evaluated across independent array cohorts and long-read methylation profiles <span class="citation">(<a href="references.html#ref-arefeshghi2020episignatures">Aref-Eshghi et al. 2020</a>; <a href="references.html#ref-hildonen2026longread">Hildonen et al. 2026</a>)</span>.</p>
+<p><code>GSE97362</code> provides the array-based training cohort. <code>GSE116300</code>, <code>GSE218186</code>, and the Hildonen et al. array/ONT/PacBio profiles are used for evaluation.</p>
+<div id="load-the-trained-svm-and-harmonise-datasets" class="section level2" number="6.1">
+<h2>
+<span class="header-section-number">6.1</span> Load the trained SVM and harmonise datasets<a class="anchor" aria-label="anchor" href="#load-the-trained-svm-and-harmonise-datasets"><i class="fas fa-link"></i></a>
+</h2>
+<p>All processed objects are restricted to the CpGs shared across datasets before being combined.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">NDD_syndrome</span> <span class="op">&lt;-</span> <span class="st">"Kabuki"</span></span>
+<span><span class="va">path_save</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">project_root</span>, <span class="st">"Kabuki"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">mods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span></span>
+<span>    <span class="va">path_save</span>,</span>
+<span>    <span class="st">"GSE97362"</span>,</span>
+<span>    <span class="st">"svm_model_GSE97362.rds"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">list_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html">list.files</a></span><span class="op">(</span></span>
+<span>  path <span class="op">=</span> <span class="va">path_save</span>,</span>
+<span>  pattern <span class="op">=</span> <span class="st">"GRset_epis_"</span>,</span>
+<span>  full.names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  recursive <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">list_GRsets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/lapply.html">lapply</a></span><span class="op">(</span><span class="va">list_files</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">GRset</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">assay</a></span><span class="op">(</span><span class="va">GRset</span>, <span class="st">"CN"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span>  <span class="va">GRset</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">common_cpgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/lapply.html">lapply</a></span><span class="op">(</span><span class="va">list_GRsets</span>, <span class="va">rownames</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/funprog.html">Reduce</a></span><span class="op">(</span><span class="va">intersect</span>, <span class="va">.</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">GRset_common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/lapply.html">lapply</a></span><span class="op">(</span></span>
+<span>  <span class="va">list_GRsets</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span><span class="va">common_cpgs</span>, <span class="op">]</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/funprog.html">Reduce</a></span><span class="op">(</span><span class="va">cbind</span>, <span class="va">.</span><span class="op">)</span></span></code></pre></div>
+<p>Samples are labelled by training/testing status, phenotype, and technology.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">GRset_common</span><span class="op">$</span><span class="va">Status</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/case_when.html">case_when</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">mods</span><span class="op">$</span><span class="va">trainingData</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">~</span> <span class="st">"Train Kabuki"</span>,</span>
+<span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">mods</span><span class="op">$</span><span class="va">trainingData</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">~</span> <span class="st">"Train Control"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Diagnosis</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"CHARGE"</span>, <span class="st">"CHD7 variant"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"CHARGE"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"ONT_A"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">~</span> <span class="st">"Kabuki_ONT_A"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"ONT_WGS"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">~</span> <span class="st">"Kabuki_ONT_WGS"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"PacBio"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">~</span> <span class="st">"Kabuki_PacBio"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"ONT_A"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">~</span> <span class="st">"Control_ONT_A"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"ONT_WGS"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">~</span> <span class="st">"Control_ONT_WGS"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span> <span class="op">==</span> <span class="st">"PacBio"</span> <span class="op">&amp;</span></span>
+<span>      <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">~</span> <span class="st">"Control_PacBio"</span>,</span>
+<span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">~</span> <span class="st">"Test Kabuki"</span>,</span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">~</span> <span class="st">"Test Control"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">GRset_common</span><span class="op">$</span><span class="va">dataset_id</span> <span class="op">&lt;-</span> <span class="va">GRset_common</span><span class="op">$</span><span class="va">Dataset</span></span>
+<span><span class="va">GRset_common</span><span class="op">$</span><span class="va">dataset_id</span><span class="op">[</span></span>
+<span>  <span class="va">GRset_common</span><span class="op">$</span><span class="va">dataset_id</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"PacBio"</span>, <span class="st">"ONT_A"</span>, <span class="st">"ONT_WGS"</span>, <span class="st">"Array"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"PMID41225292"</span></span></code></pre></div>
+</div>
+<div id="pca-classifier-scores-and-hierarchical-clustering" class="section level2" number="6.2">
+<h2>
+<span class="header-section-number">6.2</span> PCA, classifier scores, and hierarchical clustering<a class="anchor" aria-label="anchor" href="#pca-classifier-scores-and-hierarchical-clustering"><i class="fas fa-link"></i></a>
+</h2>
+<p>PCA is calculated directly from the common episignature CpGs.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">betas</span> <span class="op">&lt;-</span> <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/MethylSet-class.html">getBeta</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span></span>
+<span><span class="va">betas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">betas</span>, <span class="fl">1</span>, <span class="va">as.numeric</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">rownames</a></span><span class="op">(</span><span class="va">betas</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pca_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/prcomp.html">prcomp</a></span><span class="op">(</span></span>
+<span>  <span class="va">betas</span>,</span>
+<span>  center <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  scale. <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pca_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">pca_res</span><span class="op">$</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"geo_accession"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"geo_accession"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>The array-trained SVM is then applied to every profile.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">predictions_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span></span>
+<span>  <span class="va">mods</span>,</span>
+<span>  <span class="va">betas</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"prob"</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"geo_accession"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"geo_accession"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>The same common CpGs are also used for hierarchical clustering. Together, PCA, classifier scores, and clustering show disease-associated separation while allowing platform-related structure to be inspected.</p>
+</div>
+<div id="build-array-reference-profiles" class="section level2" number="6.3">
+<h2>
+<span class="header-section-number">6.3</span> Build array reference profiles<a class="anchor" aria-label="anchor" href="#build-array-reference-profiles"><i class="fas fa-link"></i></a>
+</h2>
+<p>For the cross-platform comparison, the reference profiles are calculated <strong>only from the array samples used to train the Kabuki classifier</strong>. This keeps the reference definition independent of the validation profiles.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">samples_keep</span> <span class="op">&lt;-</span> <span class="va">predictions_df</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span></span>
+<span>    <span class="va">Status</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Train Control"</span>, <span class="st">"Train Kabuki"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html">pull</a></span><span class="op">(</span><span class="va">geo_accession</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">GRset_test</span> <span class="op">&lt;-</span> <span class="va">GRset_common</span><span class="op">[</span></span>
+<span>  ,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="va">samples_keep</span></span>
+<span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">summary_betas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span></span>
+<span>  <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/MethylSet-class.html">getBeta</a></span><span class="op">(</span><span class="va">GRset_test</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
+<span>    <span class="op">-</span><span class="va">id</span>,</span>
+<span>    names_to <span class="op">=</span> <span class="st">"geo_accession"</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"Beta"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">GRset_test</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"geo_accession"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">Case_Cont</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/reframe.html">reframe</a></span><span class="op">(</span></span>
+<span>    mean_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">Beta</span><span class="op">)</span>,</span>
+<span>    sd_beta <span class="op">=</span> <span class="fu">sd</span><span class="op">(</span><span class="va">Beta</span><span class="op">)</span>,</span>
+<span>    n <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>CHARGE samples and the training profiles are excluded from the platform-deviation analysis.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">GRset_valid</span> <span class="op">&lt;-</span> <span class="va">GRset_common</span><span class="op">[</span></span>
+<span>  ,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html">colnames</a></span><span class="op">(</span><span class="va">GRset_common</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="va">samples_keep</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">GRset_common</span><span class="op">$</span><span class="va">Status</span> <span class="op">!=</span> <span class="st">"CHARGE"</span></span>
+<span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">diff_betas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span></span>
+<span>  <span class="fu">minfi</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/minfi/man/MethylSet-class.html">getBeta</a></span><span class="op">(</span><span class="va">GRset_valid</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
+<span>    <span class="op">-</span><span class="va">id</span>,</span>
+<span>    names_to <span class="op">=</span> <span class="st">"geo_accession"</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"Beta"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html">colData</a></span><span class="op">(</span><span class="va">GRset_valid</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"geo_accession"</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="va">summary_betas</span>,</span>
+<span>    by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"Case_Cont"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    beta_diff <span class="op">=</span> <span class="va">Beta</span> <span class="op">-</span> <span class="va">mean_beta</span>,</span>
+<span>    z_score <span class="op">=</span> <span class="va">beta_diff</span> <span class="op">/</span> <span class="va">sd_beta</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>For each validation profile, the mean absolute beta-value deviation across episignature CpGs is calculated relative to the corresponding training case/control reference.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sample_deviation</span> <span class="op">&lt;-</span> <span class="va">diff_betas</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span></span>
+<span>    <span class="va">geo_accession</span>,</span>
+<span>    <span class="va">Case_Cont</span>,</span>
+<span>    <span class="va">dataset_id</span>,</span>
+<span>    <span class="va">Status</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/reframe.html">reframe</a></span><span class="op">(</span></span>
+<span>    mean_abs_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">beta_diff</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    mean_abs_z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">z_score</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    mean_z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">z_score</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    sd_z <span class="op">=</span> <span class="fu">sd</span><span class="op">(</span><span class="va">z_score</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    n_cpg <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html">n</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span></span>
+<span>    <span class="va">predictions_df</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">geo_accession</span>, <span class="va">Case</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="st">"geo_accession"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>High-confidence non-training array profiles are used as the array comparison distribution. Cases require a classifier score &gt;0.75 and controls &lt;0.25.</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">array_scores</span> <span class="op">&lt;-</span> <span class="va">sample_deviation</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span></span>
+<span>    <span class="va">dataset_id</span> <span class="op">!=</span> <span class="st">"PMID41225292"</span> <span class="op">&amp;</span></span>
+<span>      <span class="op">(</span></span>
+<span>        <span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span> <span class="op">&amp;</span> <span class="va">Case</span> <span class="op">&gt;</span> <span class="fl">0.75</span> <span class="op">|</span></span>
+<span>        <span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span> <span class="op">&amp;</span> <span class="va">Case</span> <span class="op">&lt;</span> <span class="fl">0.25</span></span>
+<span>      <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">lr_scores</span> <span class="op">&lt;-</span> <span class="va">sample_deviation</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span></span>
+<span>    <span class="va">dataset_id</span> <span class="op">==</span> <span class="st">"PMID41225292"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</div>
+<div id="compare-long-read-and-array-deviations" class="section level2" number="6.4">
+<h2>
+<span class="header-section-number">6.4</span> Compare long-read and array deviations<a class="anchor" aria-label="anchor" href="#compare-long-read-and-array-deviations"><i class="fas fa-link"></i></a>
+</h2>
+<p>The comparison is stratified by case/control status. A permutation test compares the mean absolute beta-value deviation in the long-read profiles with the corresponding array distribution.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">perm_test</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">n_perm</span> <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span>  <span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="va">perm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="va">n_perm</span>, <span class="op">{</span></span>
+<span>    <span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">[</span><span class="op">-</span><span class="va">idx</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    stat <span class="op">=</span> <span class="va">obs</span>,</span>
+<span>    p_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">perm</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">obs</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">array_case</span> <span class="op">&lt;-</span> <span class="va">array_scores</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">lr_case</span> <span class="op">&lt;-</span> <span class="va">lr_scores</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Case"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">array_control</span> <span class="op">&lt;-</span> <span class="va">array_scores</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">lr_control</span> <span class="op">&lt;-</span> <span class="va">lr_scores</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">Case_Cont</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">perm_test</span><span class="op">(</span></span>
+<span>  <span class="va">lr_case</span><span class="op">$</span><span class="va">mean_abs_diff</span>,</span>
+<span>  <span class="va">array_case</span><span class="op">$</span><span class="va">mean_abs_diff</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">perm_test</span><span class="op">(</span></span>
+<span>  <span class="va">lr_control</span><span class="op">$</span><span class="va">mean_abs_diff</span>,</span>
+<span>  <span class="va">array_control</span><span class="op">$</span><span class="va">mean_abs_diff</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The primary cross-platform comparison uses absolute beta-value differences. Standardised deviations relative to the array distributions can also be calculated for visualisation, but they are sensitive to the small reference sample and its variance.</p>
+</div>
+<div id="classifier-performance" class="section level2" number="6.5">
+<h2>
+<span class="header-section-number">6.5</span> Classifier performance<a class="anchor" aria-label="anchor" href="#classifier-performance"><i class="fas fa-link"></i></a>
+</h2>
+<p>Classifier performance is summarised in the non-training profiles using a 0.5 score threshold and an ROC curve.</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="va">predictions_df</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span></span>
+<span>    <span class="op">!</span><span class="va">Status</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Train Control"</span>, <span class="st">"Train Kabuki"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    OBSERVED <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
+<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/case_when.html">case_when</a></span><span class="op">(</span></span>
+<span>        <span class="va">Status</span> <span class="op"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>          <span class="st">"Test Kabuki"</span>,</span>
+<span>          <span class="st">"Kabuki_ONT_A"</span>,</span>
+<span>          <span class="st">"Kabuki_ONT_WGS"</span>,</span>
+<span>          <span class="st">"Kabuki_PacBio"</span></span>
+<span>        <span class="op">)</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>        <span class="cn">TRUE</span> <span class="op">~</span> <span class="fl">0</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    PREDICTED <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
+<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html">if_else</a></span><span class="op">(</span><span class="va">Case</span> <span class="op">&gt;=</span> <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="fu">caret</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/caret/man/confusionMatrix.html">confusionMatrix</a></span><span class="op">(</span></span>
+<span>  <span class="va">res</span><span class="op">$</span><span class="va">PREDICTED</span>,</span>
+<span>  reference <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">OBSERVED</span>,</span>
+<span>  positive <span class="op">=</span> <span class="st">"1"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">roc_dats</span> <span class="op">&lt;-</span> <span class="fu">pROC</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pROC/man/roc.html">roc</a></span><span class="op">(</span></span>
+<span>  response <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">OBSERVED</span>,</span>
+<span>  predictor <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">Case</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">pROC</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pROC/man/auc.html">auc</a></span><span class="op">(</span><span class="va">roc_dats</span><span class="op">)</span></span></code></pre></div>
+<p>The Hildonen dataset contains multiple platform-specific profiles from the same individuals. In this descriptive performance summary, each methylation profile is treated as a separate observation; the results should therefore not be interpreted as an independent patient-level validation estimate.</p>
+
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="williams.html"><span class="header-section-number">5</span> Williams Syndrome Workflow</a></div>
+<div class="next"><a href="wrapper-functions.html"><span class="header-section-number">7</span> Wrapper Functions</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#kabuki"><span class="header-section-number">6</span> Kabuki Syndrome Workflow</a></li>
+<li><a class="nav-link" href="#load-the-trained-svm-and-harmonise-datasets"><span class="header-section-number">6.1</span> Load the trained SVM and harmonise datasets</a></li>
+<li><a class="nav-link" href="#pca-classifier-scores-and-hierarchical-clustering"><span class="header-section-number">6.2</span> PCA, classifier scores, and hierarchical clustering</a></li>
+<li><a class="nav-link" href="#build-array-reference-profiles"><span class="header-section-number">6.3</span> Build array reference profiles</a></li>
+<li><a class="nav-link" href="#compare-long-read-and-array-deviations"><span class="header-section-number">6.4</span> Compare long-read and array deviations</a></li>
+<li><a class="nav-link" href="#classifier-performance"><span class="header-section-number">6.5</span> Classifier performance</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+<li><a id="book-source" href="https://github.com/isglobal-brge/episignatures-tutorial/blob/main/06-kabuki-workflow.Rmd">View source <i class="fab fa-github"></i></a></li>
+          <li><a id="book-edit" href="https://github.com/isglobal-brge/episignatures-tutorial/edit/main/06-kabuki-workflow.Rmd">Edit this page <i class="fab fa-github"></i></a></li>
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Episignature Detection: A Practical Tutorial</strong>: From methylation arrays to CpG panels, classifiers, and external validation" was written by Albert Alegret-García, Alejandro Cáceres, Luis A. Pérez-Jurado, and Juan R. González. </p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer>
+</body>
+</html>
