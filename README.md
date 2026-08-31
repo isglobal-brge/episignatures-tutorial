@@ -1,6 +1,9 @@
 # Episignatures Detection Tutorial
 
-This repository contains a **Bookdown tutorial for episignature detection workflows**, including data setup, preprocessing and quality control, established workflows, and reusable wrapper functions.
+This repository contains a **Bookdown tutorial for episignature detection workflows**. Two practical examples are presented:
+
+1. Workflow to derive a de novo episignature using public Williams syndrome datasets (Illumina 450K arrays).
+2. Test a public Kabuki (*KMT2D*) episignature and inter-platform concordance using public datasets (Illumina 450K, EPICv1 and Long-Read methylation profiles).
 
 ## Online tutorial
 
@@ -20,14 +23,6 @@ The tutorial is organized into the following chapters:
 6. Kabuki workflow
 7. Wrapper functions
 8. References
-
-The source chapters are stored as individual `.Rmd` files and assembled using Bookdown.
-
-The `docs/` directory contains the rendered HTML book used by GitHub Pages.
-
-The updated tutorial will then be available at:
-
-**https://isglobal-brge.github.io/episignatures-tutorial/**
 
 ## License
 
