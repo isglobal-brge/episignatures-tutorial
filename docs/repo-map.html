@@ -4,13 +4,13 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Chapter 2 Repository Map | Episignature Detection: A Practical Tutorial</title>
+<title>Chapter 2 Files and inputs | Episignature Detection: A Practical Tutorial</title>
 <meta name="author" content="Albert Alegret-García, Alejandro Cáceres, Luis A. Pérez-Jurado, and Juan R. González">
 <meta name="generator" content="bookdown 0.47 with bs4_book()">
-<meta property="og:title" content="Chapter 2 Repository Map | Episignature Detection: A Practical Tutorial">
+<meta property="og:title" content="Chapter 2 Files and inputs | Episignature Detection: A Practical Tutorial">
 <meta property="og:type" content="book">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Chapter 2 Repository Map | Episignature Detection: A Practical Tutorial">
+<meta name="twitter:title" content="Chapter 2 Files and inputs | Episignature Detection: A Practical Tutorial">
 <!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
 <script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.6.1/transition.js"></script><script src="libs/bs3compat-0.6.1/tabs.js"></script><script src="libs/bs3compat-0.6.1/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
@@ -43,9 +43,9 @@
     }
   </style>
 <link rel="stylesheet" href="assets/book-style.css">
-<meta name="description" content="The tutorial uses the analysis scripts and helper functions stored in the repository.  2.1 Shared functions scripts/functions_TutorialEpis.R contains functions for: methylation-array...">
-<meta property="og:description" content="The tutorial uses the analysis scripts and helper functions stored in the repository.  2.1 Shared functions scripts/functions_TutorialEpis.R contains functions for: methylation-array...">
-<meta name="twitter:description" content="The tutorial uses the analysis scripts and helper functions stored in the repository.  2.1 Shared functions scripts/functions_TutorialEpis.R contains functions for: methylation-array...">
+<meta name="description" content="Run each script from the directory containing index.Rmd. The two analyses share scripts/functions_TutorialEpis.R and can be run separately. Set EPI_ROOT to the directory containing the Williams...">
+<meta property="og:description" content="Run each script from the directory containing index.Rmd. The two analyses share scripts/functions_TutorialEpis.R and can be run separately. Set EPI_ROOT to the directory containing the Williams...">
+<meta name="twitter:description" content="Run each script from the directory containing index.Rmd. The two analyses share scripts/functions_TutorialEpis.R and can be run separately. Set EPI_ROOT to the directory containing the Williams...">
 </head>
 <body data-spy="scroll" data-target="#toc">
 
@@ -70,12 +70,12 @@
         <ul class="book-toc list-unstyled">
 <li><a class="" href="index.html">Preface</a></li>
 <li><a class="" href="primer.html"><span class="header-section-number">1</span> Primer for New Readers</a></li>
-<li><a class="active" href="repo-map.html"><span class="header-section-number">2</span> Repository Map</a></li>
+<li><a class="active" href="repo-map.html"><span class="header-section-number">2</span> Files and inputs</a></li>
 <li><a class="" href="setup-data.html"><span class="header-section-number">3</span> Setup and Data Organization</a></li>
 <li><a class="" href="preprocessing-qc.html"><span class="header-section-number">4</span> Preprocessing and Quality Control</a></li>
-<li><a class="" href="williams.html"><span class="header-section-number">5</span> Williams Syndrome Workflow</a></li>
-<li><a class="" href="kabuki.html"><span class="header-section-number">6</span> Kabuki Syndrome Workflow</a></li>
-<li><a class="" href="wrapper-functions.html"><span class="header-section-number">7</span> Wrapper Functions</a></li>
+<li><a class="" href="williams.html"><span class="header-section-number">5</span> Williams syndrome</a></li>
+<li><a class="" href="kabuki.html"><span class="header-section-number">6</span> Kabuki syndrome</a></li>
+<li><a class="" href="wrapper-functions.html"><span class="header-section-number">7</span> Wrapper functions</a></li>
 <li><a class="" href="references.html">References</a></li>
 </ul>
 
@@ -86,42 +86,37 @@
 </div>
   </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="repo-map" class="section level1" number="2">
 <h1>
-<span class="header-section-number">2</span> Repository Map<a class="anchor" aria-label="anchor" href="#repo-map"><i class="fas fa-link"></i></a>
+<span class="header-section-number">2</span> Files and inputs<a class="anchor" aria-label="anchor" href="#repo-map"><i class="fas fa-link"></i></a>
 </h1>
-<p>The tutorial uses the analysis scripts and helper functions stored in the repository.</p>
-<div id="shared-functions" class="section level2" number="2.1">
+<p>Run each script from the directory containing <code>index.Rmd</code>. The two analyses share <code>scripts/functions_TutorialEpis.R</code> and can be run separately. Set <code>EPI_ROOT</code> to the directory containing the Williams and Kabuki folders. The default is <code>datasets/</code>.</p>
+<div id="williams-syndrome" class="section level2" number="2.1">
 <h2>
-<span class="header-section-number">2.1</span> Shared functions<a class="anchor" aria-label="anchor" href="#shared-functions"><i class="fas fa-link"></i></a>
+<span class="header-section-number">2.1</span> Williams syndrome<a class="anchor" aria-label="anchor" href="#williams-syndrome"><i class="fas fa-link"></i></a>
 </h2>
-<p><code>scripts/functions_TutorialEpis.R</code> contains functions for:</p>
-<ul>
-<li>methylation-array preprocessing;</li>
-<li>PCA-based outlier detection;</li>
-<li>classifier training;</li>
-<li>classifier-score and heatmap visualisation.</li>
-</ul>
-<p>The main practical workflows source this file before running the analyses.</p>
-</div>
-<div id="williams-workflow" class="section level2" number="2.2">
-<h2>
-<span class="header-section-number">2.2</span> Williams workflow<a class="anchor" aria-label="anchor" href="#williams-workflow"><i class="fas fa-link"></i></a>
-</h2>
-<p><code>scripts/Williams_analysis.R</code> performs the de novo Williams syndrome analysis using <code>GSE119778</code> for discovery and internal validation.</p>
-<p>Main outputs include:</p>
+<p><code>scripts/Williams_preprocessing.R</code> reads GSE119778 IDATs and writes the processed object and cell estimates. Skip this step if you have already saved them. The external GSE66552 object is required before selecting the final shared panel.</p>
 <pre class="text"><code>Williams/GSE119778/GRset_GSE119778.rds
-Williams/GSE119778/Tables/DMPs_limma_GSE119778.xlsx
-Williams/GSE119778/Tables/EpisignatureCpGs_GSE119778.xlsx
-Williams/GSE119778/_classification_models_GSE119778.rds
-Williams/GSE119778/Tables/Classification_predictions_GSE119778.xlsx</code></pre>
-<p>The independent <code>GSE66552</code> dataset is processed separately and restricted to the CpGs selected in <code>GSE119778</code> before external prediction.</p>
+Williams/GSE119778/Tables/CellCounts_GSE119778.csv
+Williams/GSE119778/Tables/PCA_outliers_GSE119778.xlsx
+Williams/GSE119778/Tables/KeepOut_Validation_GSE119778.xlsx
+Williams/GSE66552/GRset_GSE66552.rds</code></pre>
+<p>The two Excel files are optional as a pair. Each contains a <code>geo_accession</code> column. The discovery object needs <code>geo_accession</code>, <code>idat_name</code>, <code>Sex</code> and <code>Case_Cont</code>. The external object uses <code>Diagnosis</code> with values <code>WS</code>, <code>TD control</code> and <code>Dup7</code>. Sample names must match the accessions in the metadata.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"scripts/Williams_analysis.R"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div id="kabuki-workflow" class="section level2" number="2.3">
+<div id="kabuki-syndrome" class="section level2" number="2.2">
 <h2>
-<span class="header-section-number">2.3</span> Kabuki workflow<a class="anchor" aria-label="anchor" href="#kabuki-workflow"><i class="fas fa-link"></i></a>
+<span class="header-section-number">2.2</span> Kabuki syndrome<a class="anchor" aria-label="anchor" href="#kabuki-syndrome"><i class="fas fa-link"></i></a>
 </h2>
-<p>The Kabuki workflow uses an established 150-CpG episignature <span class="citation">(<a href="references.html#ref-arefeshghi2020episignatures">Aref-Eshghi et al. 2020</a>)</span>.</p>
-<p><code>GSE97362</code> provides the array-based training cohort. <code>GSE116300</code>, <code>GSE218186</code>, and the array/long-read profiles from Hildonen et al. are used for evaluation <span class="citation">(<a href="references.html#ref-hildonen2026longread">Hildonen et al. 2026</a>)</span>.</p>
-<p>The final <code>Kabuki_analysis.R</code> script combines the processed datasets at common episignature CpGs and generates the PCA, classifier scores, hierarchical clustering, cross-platform deviation analysis, and performance summaries.</p>
+<p>The analysis uses a saved caret model with sample accessions in the row names of <code>trainingData</code>. Place one copy of each processed object under the appropriate folder. Files may be nested. Avoid keeping duplicate exports in the same directory.</p>
+<pre class="text"><code>Kabuki/GSE97362/svm_model_GSE97362.rds
+Kabuki/GSE97362/GRset_epis_*.rds
+Kabuki/GSE116300/GRset_epis_*.rds
+Kabuki/GSE218186/GRset_epis_*.rds
+Kabuki/PMID41225292/GRset_epis_*.rds</code></pre>
+<p>Each object supplies β-values, sample identifiers and the fields <code>Dataset</code>, <code>Diagnosis</code> and <code>Case_Cont</code>. Use the GEO accession for each array cohort and <code>Array</code>, <code>ONT_A</code>, <code>ONT_WGS</code> or <code>PacBio</code> for the matched study. Preserve the <code>CHARGE</code> and <code>CHD7 variant</code> diagnosis labels. The files in <code>data/</code> supply the panel and the case annotations.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"scripts/Kabuki_analysis.R"</span><span class="op">)</span></span></code></pre></div>
+<p>Each workflow writes tables and figures into its analysis folder (<code>Williams/GSE119778/</code> or <code>Kabuki/</code>). The Williams models are saved in <code>NEW_classification_models_GSE119778.rds</code>.</p>
 
 </div>
 </div>
@@ -131,10 +126,9 @@ Williams/GSE119778/Tables/Classification_predictions_GSE119778.xlsx</code></pre>
 </div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
     <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
       <ul class="nav navbar-nav">
-<li><a class="nav-link" href="#repo-map"><span class="header-section-number">2</span> Repository Map</a></li>
-<li><a class="nav-link" href="#shared-functions"><span class="header-section-number">2.1</span> Shared functions</a></li>
-<li><a class="nav-link" href="#williams-workflow"><span class="header-section-number">2.2</span> Williams workflow</a></li>
-<li><a class="nav-link" href="#kabuki-workflow"><span class="header-section-number">2.3</span> Kabuki workflow</a></li>
+<li><a class="nav-link" href="#repo-map"><span class="header-section-number">2</span> Files and inputs</a></li>
+<li><a class="nav-link" href="#williams-syndrome"><span class="header-section-number">2.1</span> Williams syndrome</a></li>
+<li><a class="nav-link" href="#kabuki-syndrome"><span class="header-section-number">2.2</span> Kabuki syndrome</a></li>
 </ul>
 
       <div class="book-extra">

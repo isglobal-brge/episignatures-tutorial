@@ -1,38 +1,41 @@
-# Repository Map {#repo-map}
+# Files and inputs {#repo-map}
 
-The tutorial uses the analysis scripts and helper functions stored in the repository.
+Run each script from the directory containing `index.Rmd`. The two analyses share `scripts/functions_TutorialEpis.R` and can be run separately. Set `EPI_ROOT` to the directory containing the Williams and Kabuki folders. The default is `datasets/`.
 
-## Shared functions
+## Williams syndrome
 
-`scripts/functions_TutorialEpis.R` contains functions for:
-
-- methylation-array preprocessing;
-- PCA-based outlier detection;
-- classifier training;
-- classifier-score and heatmap visualisation.
-
-The main practical workflows source this file before running the analyses.
-
-## Williams workflow
-
-`scripts/Williams_analysis.R` performs the de novo Williams syndrome analysis using `GSE119778` for discovery and internal validation.
-
-Main outputs include:
+`scripts/Williams_preprocessing.R` reads GSE119778 IDATs and writes the processed object and cell estimates. Skip this step if you have already saved them. The external GSE66552 object is required before selecting the final shared panel.
 
 ```text
 Williams/GSE119778/GRset_GSE119778.rds
-Williams/GSE119778/Tables/DMPs_limma_GSE119778.xlsx
-Williams/GSE119778/Tables/EpisignatureCpGs_GSE119778.xlsx
-Williams/GSE119778/_classification_models_GSE119778.rds
-Williams/GSE119778/Tables/Classification_predictions_GSE119778.xlsx
+Williams/GSE119778/Tables/CellCounts_GSE119778.csv
+Williams/GSE119778/Tables/PCA_outliers_GSE119778.xlsx
+Williams/GSE119778/Tables/KeepOut_Validation_GSE119778.xlsx
+Williams/GSE66552/GRset_GSE66552.rds
 ```
 
-The independent `GSE66552` dataset is processed separately and restricted to the CpGs selected in `GSE119778` before external prediction.
+The two Excel files are optional as a pair. Each contains a `geo_accession` column. The discovery object needs `geo_accession`, `idat_name`, `Sex` and `Case_Cont`. The external object uses `Diagnosis` with values `WS`, `TD control` and `Dup7`. Sample names must match the accessions in the metadata.
 
-## Kabuki workflow
+```{r start-williams, eval=FALSE}
+source("scripts/Williams_analysis.R")
+```
 
-The Kabuki workflow uses an established 150-CpG episignature [@arefeshghi2020episignatures].
+## Kabuki syndrome
 
-`GSE97362` provides the array-based training cohort. `GSE116300`, `GSE218186`, and the array/long-read profiles from Hildonen et al. are used for evaluation [@hildonen2026longread].
+The analysis uses a saved caret model with sample accessions in the row names of `trainingData`. Place one copy of each processed object under the appropriate folder. Files may be nested. Avoid keeping duplicate exports in the same directory.
 
-The final `Kabuki_analysis.R` script combines the processed datasets at common episignature CpGs and generates the PCA, classifier scores, hierarchical clustering, cross-platform deviation analysis, and performance summaries.
+```text
+Kabuki/GSE97362/svm_model_GSE97362.rds
+Kabuki/GSE97362/GRset_epis_*.rds
+Kabuki/GSE116300/GRset_epis_*.rds
+Kabuki/GSE218186/GRset_epis_*.rds
+Kabuki/PMID41225292/GRset_epis_*.rds
+```
+
+Each object supplies β-values, sample identifiers and the fields `Dataset`, `Diagnosis` and `Case_Cont`. Use the GEO accession for each array cohort and `Array`, `ONT_A`, `ONT_WGS` or `PacBio` for the matched study. Preserve the `CHARGE` and `CHD7 variant` diagnosis labels. The files in `data/` supply the panel and the case annotations.
+
+```{r start-kabuki, eval=FALSE}
+source("scripts/Kabuki_analysis.R")
+```
+
+Each workflow writes tables and figures into its analysis folder (`Williams/GSE119778/` or `Kabuki/`). The Williams models are saved in `NEW_classification_models_GSE119778.rds`.

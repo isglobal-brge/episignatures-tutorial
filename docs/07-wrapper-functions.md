@@ -1,12 +1,22 @@
-# Wrapper Functions {#wrapper-functions}
+# Wrapper functions {#wrapper-functions}
 
-The helper functions used in the Williams and Kabuki workflows are shown below so they can be inspected directly. The shared functions are also available in `scripts/functions_TutorialEpis.R`.
+The two workflows share the functions in `scripts/functions_TutorialEpis.R`. The classifier wrappers specify the tuning grids. Each calls `.train_binary_model()` to select the best combination by AUROC and refit the model.
 
-## Preprocessing and quality control
+## Packages
 
-### `read_idat_minfi()`
 
-Reads Illumina IDAT files, performs sample- and probe-level quality control, normalises the data, removes probes affected by SNPs or cross-reactivity, and optionally estimates blood-cell proportions.
+``` r
+library(GEOquery)
+library(minfi)
+library(tidyverse)
+library(limma)
+library(caret)
+library(ComplexHeatmap)
+library(RColorBrewer)
+library(grid)
+```
+
+## Array preprocessing
 
 
 ``` r
@@ -18,7 +28,7 @@ read_idat_minfi <- function(
   process_meth = "funnorm"
 ) {
   message("Reading IDATs...")
-  RGset <- minfi::read.metharray.exp(base = path_idat)
+  RGset <- minfi::read.metharray.exp(base = path_idat) # Reads the IDATs.
 
   message("Sample detP values...")
   detP <- detectionP(RGset)
@@ -30,7 +40,7 @@ read_idat_minfi <- function(
     geo_accession = sub("_.*", "", colnames(RGset)),
     idat_name = colnames(RGset)
   ) %>%
-    left_join(pheno, by = "geo_accession") %>%
+    dplyr::left_join(pheno, by = "geo_accession") %>%
     `rownames<-`(.$geo_accession) %>%
     DataFrame()
 
@@ -41,17 +51,15 @@ read_idat_minfi <- function(
 
   predSex <- as.data.frame(getSex(MSet)) %>%
     rownames_to_column(var = "geo_accession") %>%
-    mutate(
-      predSex = case_when(
-        predictedSex == "M" ~ "Male",
-        predictedSex == "F" ~ "Female",
-        .default = NA
-      )
-    ) %>%
+    dplyr::mutate("predSex" = case_when(
+      predictedSex == "M" ~ "Male",
+      predictedSex == "F" ~ "Female",
+      .default = NA
+    )) %>%
     dplyr::select(geo_accession, predSex)
 
   colData(RGset) <- as.data.frame(colData(RGset)) %>%
-    left_join(predSex, by = "geo_accession") %>%
+    dplyr::left_join(predSex, by = "geo_accession") %>%
     `rownames<-`(.$geo_accession) %>%
     DataFrame()
 
@@ -71,9 +79,10 @@ read_idat_minfi <- function(
 
   message("Drop loci with SNPs...")
   GRset <- dropLociWithSnps(GRset, maf = 0.01)
-
   message("Drop reactive probes...")
   GRset <- maxprobes::dropXreactiveLoci(GRset)
+
+  # For other array versions: sesame::getMask(platform = c(EPIC, EPICv2))
 
   message("Filter out probes with low detection p-values...")
   detP <- detP[rownames(GRset), GRset$idat_name]
@@ -86,61 +95,48 @@ read_idat_minfi <- function(
   if (estimate_cell_counts) {
     message("Immune cell composition estimation...")
     library(FlowSorted.Blood.EPIC)
-
     cell_estimates <- estimateCellCounts2(
       RGset,
       compositeCellType = "Blood",
       processMethod = "preprocessNoob",
       probeSelect = "IDOL",
-      cellTypes = c("CD8T", "CD4T", "NK", "Bcell", "Mono", "Neu")
+      cellTypes = c(
+        "CD8T", "CD4T", "NK",
+        "Bcell", "Mono", "Neu"
+      )
     )
-
     as.data.frame(cell_estimates$prop) %>%
       rownames_to_column(var = "geo_accession") %>%
-      mutate(
-        geo_accession = sub("_.*", "", geo_accession)
+      dplyr::mutate(
+        "geo_accession" = sub("_.*", "", geo_accession)
       ) %>%
-      readr::write_csv(
-        file = paste0(
-          path_save,
-          "Tables/CellCounts_",
-          dataset_name,
-          ".csv"
-        )
-      )
+      readr::write_csv(file = file.path(path_save, "Tables", paste0("CellCounts_", dataset_name, ".csv")))
   }
-
   message("Finished processing the data.")
   return(GRset)
 }
 ```
 
-### `plot_custom_theme()`
-
-Defines the common `ggplot2` theme used in the tutorial figures.
+## M-values and sample identifiers
 
 
 ``` r
-plot_custom_theme <- function() {
-  theme_classic() +
-    theme(
-      legend.position = "right",
-      axis.text = element_text(size = 13),
-      axis.title = element_text(size = 15, face = "bold"),
-      legend.text = element_text(size = 10),
-      legend.title = element_text(size = 12, face = "bold"),
-      plot.title = element_text(
-        size = 17,
-        face = "bold",
-        hjust = 0.5
-      )
-    )
+beta_to_m <- function(beta, eps = 1e-6) {
+  stopifnot(eps > 0, eps < 0.5)
+  b <- pmin(pmax(beta, eps), 1 - eps)
+  log2(b / (1 - b))
+}
+
+sample_info <- function(x) {
+  d <- as.data.frame(colData(x))
+  if (!"geo_accession" %in% names(d)) d$geo_accession <- colnames(x)
+  stopifnot(!anyDuplicated(d$geo_accession),
+            identical(as.character(d$geo_accession), colnames(x)))
+  d
 }
 ```
 
-### `detect_pca_outliers()`
-
-Identifies unusual samples from PC1 and PC2 using Mahalanobis distance within case/control groups. This function is also defined directly in the Williams analysis script.
+## Outliers in the first two principal components
 
 
 ``` r
@@ -149,11 +145,12 @@ detect_pca_outliers <- function(
   conf_level = 0.95,
   return_all = TRUE
 ) {
+  # Chi-square cutoff using the top 2 PCs.
   chi_cutoff <- qchisq(conf_level, df = 2)
 
   result <- pca_df %>%
-    group_by(Case_Cont) %>%
-    mutate(
+    dplyr::group_by(Case_Cont) %>%
+    dplyr::mutate(
       D2 = mahalanobis(
         cbind(PC1, PC2),
         center = c(mean(PC1), mean(PC2)),
@@ -161,34 +158,27 @@ detect_pca_outliers <- function(
       ),
       outside = D2 > chi_cutoff
     ) %>%
-    ungroup()
-
+    dplyr::ungroup()
   if (return_all) {
     return(result)
   } else {
-    return(result %>% filter(outside))
+    return(result %>% dplyr::filter(outside))
   }
 }
 ```
 
-## Classifier input and weighting
-
-### `.prepare_binary_df()`
-
-Extracts beta- or M-values and creates the binary outcome used by the classifier-training functions.
+## Training data and class weights
 
 
 ``` r
 .prepare_binary_df <- function(
-  GRset_sbst,
-  beta_M = "Beta"
+  GRset_sbst, beta_M = "Beta"
 ) {
   message("Using assay: ", beta_M)
-
   if (beta_M == "Beta") {
     X <- t(getBeta(GRset_sbst))
   } else if (beta_M == "M") {
-    X <- t(getM(GRset_sbst))
+    X <- t(beta_to_m(minfi::getBeta(GRset_sbst)))
   } else {
     stop("Invalid beta_M value. Choose 'Beta' or 'M'.")
   }
@@ -196,24 +186,12 @@ Extracts beta- or M-values and creates the binary outcome used by the classifier
   df <- as.data.frame(X)
 
   df$Diagnosis <- factor(
-    ifelse(
-      GRset_sbst$Case_Cont == "Control",
-      "Control",
-      "Case"
-    ),
-    levels = c("Case", "Control")
+    ifelse(GRset_sbst$Case_Cont == "Control", "Control", "Case"),
+    levels = c("Case", "Control") # Case = positive
   )
-
   df
 }
-```
-
-### `.compute_class_weights()`
-
-Calculates class weights from the case/control frequencies.
-
-
-``` r
+# Class weights for imbalanced data.
 .compute_class_weights <- function(y) {
   tbl <- table(y)
   n <- sum(tbl)
@@ -221,6 +199,7 @@ Calculates class weights from the case/control frequencies.
   w_case <- n / (2 * tbl["Case"])
   w_control <- n / (2 * tbl["Control"])
 
+  # Use controls as the reference class.
   w_case <- as.numeric(w_case / w_control)
   w_control <- 1
 
@@ -231,9 +210,7 @@ Calculates class weights from the case/control frequencies.
 }
 ```
 
-### `.train_binary_model()`
-
-Provides the common repeated cross-validation and final-refit framework used by the classifier wrappers.
+## Cross-validation and refitting
 
 
 ``` r
@@ -245,39 +222,38 @@ Provides the common repeated cross-validation and final-refit framework used by 
   number = 5,
   sampling = NULL,
   pre_process = c("center", "scale"),
-  n_cores = 5,
+  n_cores = getOption("episignatures.cores", 1L),
   beta_M = "Beta"
 ) {
   message("*** Training ", method, " ***")
 
-  M_vals <- .prepare_binary_df(
-    GRset_sbst,
-    beta_M
-  )
+  M_vals <- .prepare_binary_df(GRset_sbst, beta_M)
 
-  class_weights <- .compute_class_weights(
-    M_vals$Diagnosis
-  )
+  class_weights <- .compute_class_weights(M_vals$Diagnosis)
 
+  # glmnet and ranger use one weight per sample.
   sample_weights <- ifelse(
     M_vals$Diagnosis == "Case",
     class_weights$Case,
     class_weights$Control
   )
 
-  cl <- makePSOCKcluster(n_cores)
-  registerDoParallel(cl)
+  if (n_cores > 1L) {
+    cl <- parallel::makePSOCKcluster(n_cores)
+    doParallel::registerDoParallel(cl)
+    on.exit({
+      parallel::stopCluster(cl)
+      foreach::registerDoSEQ()
+    }, add = TRUE)
+  }
 
-  on.exit({
-    try(stopCluster(cl), silent = TRUE)
-    registerDoSEQ()
-  }, add = TRUE)
-
+  # Select tuning parameters by AUROC.
   tune_control <- caret::trainControl(
     method = "repeatedcv",
     number = number,
     repeats = repeats,
     classProbs = TRUE,
+    allowParallel = n_cores > 1L,
     sampling = sampling,
     summaryFunction = twoClassSummary
   )
@@ -285,54 +261,52 @@ Provides the common repeated cross-validation and final-refit framework used by 
   extra_args <- list()
 
   if (method == "svmLinear2") {
-    extra_args$class.weights <- class_weights
+    extra_args$class.weights <- unlist(class_weights)
   } else if (method == "glmnet") {
     extra_args$weights <- sample_weights
   } else if (method == "ranger") {
-    extra_args$case.weights <- sample_weights
+
+    extra_args$weights <- sample_weights
   } else if (method == "nnet") {
     extra_args$trace <- FALSE
     extra_args$maxit <- 500
+    extra_args$MaxNWts <- max(1000, 12 * ncol(M_vals))
   }
 
-  mod_cv <- do.call(
-    caret::train,
-    c(
-      list(
-        Diagnosis ~ .,
-        data = M_vals,
-        method = method,
-        trControl = tune_control,
-        tuneGrid = tune_grid,
-        preProcess = pre_process,
-        metric = "ROC"
-      ),
-      extra_args
-    )
-  )
+  mod_cv <- do.call(caret::train, c(
+    list(
+      Diagnosis ~ .,
+      data = M_vals,
+      method = method,
+      trControl = tune_control,
+      tuneGrid = tune_grid,
+      preProcess = pre_process,
+      metric = "ROC"
+    ),
+    extra_args
+  ))
 
   best_grid <- mod_cv$bestTune
 
+  # Refit with the selected tuning parameters.
   final_control <- caret::trainControl(
     method = "none",
     classProbs = TRUE
   )
 
-  mod_final <- do.call(
-    caret::train,
-    c(
-      list(
-        Diagnosis ~ .,
-        data = M_vals,
-        method = method,
-        trControl = final_control,
-        tuneGrid = best_grid,
-        preProcess = pre_process
-      ),
-      extra_args
-    )
-  )
+  mod_final <- do.call(caret::train, c(
+    list(
+      Diagnosis ~ .,
+      data = M_vals,
+      method = method,
+      trControl = final_control,
+      tuneGrid = best_grid,
+      preProcess = pre_process
+    ),
+    extra_args
+  ))
 
+  mod_final$tuning_results <- mod_cv$results
   mod_final$class_weights <- class_weights
   mod_final$sample_weights <- sample_weights
 
@@ -340,9 +314,7 @@ Provides the common repeated cross-validation and final-refit framework used by 
 }
 ```
 
-## Classifier wrappers
-
-### `svm_training_f()`
+## Linear SVM
 
 
 ``` r
@@ -354,13 +326,8 @@ svm_training_f <- function(
   beta_M = "Beta"
 ) {
   svm_grid <- expand.grid(
-    cost = 10^seq(
-      -4,
-      4,
-      length.out = 40
-    )
+    cost = 10^seq(-4, 4, length.out = 40)
   )
-
   .train_binary_model(
     GRset_sbst = GRset_sbst,
     method = "svmLinear2",
@@ -374,7 +341,7 @@ svm_training_f <- function(
 }
 ```
 
-### `elastic_net_training_f()`
+## Elastic net
 
 
 ``` r
@@ -386,14 +353,9 @@ elastic_net_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- Elastic net training --")
-
   glmnet_grid <- expand.grid(
     alpha = seq(0, 1, by = 0.1),
-    lambda = 10^seq(
-      -5,
-      1,
-      length.out = 50
-    )
+    lambda = 10^seq(-5, 1, length.out = 50)
   )
 
   .train_binary_model(
@@ -409,7 +371,7 @@ elastic_net_training_f <- function(
 }
 ```
 
-### `ranger_training_f()`
+## Random forest
 
 
 ``` r
@@ -421,24 +383,16 @@ ranger_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- Ranger training --")
-
-  p <- ncol(
-    .prepare_binary_df(
-      GRset_sbst,
-      beta_M
-    )
-  ) - 1
+  p <- ncol(.prepare_binary_df(GRset_sbst, beta_M)) - 1
 
   ranger_grid <- expand.grid(
-    mtry = unique(
-      round(
-        seq(
-          sqrt(p),
-          min(500, p),
-          length.out = 8
-        )
+    mtry = unique(round(
+      seq(
+        sqrt(p),
+        min(500, p),
+        length.out = 8
       )
-    ),
+    )),
     splitrule = "gini",
     min.node.size = c(1, 5, 10)
   )
@@ -456,7 +410,7 @@ ranger_training_f <- function(
 }
 ```
 
-### `knn_training_f()`
+## Nearest neighbours
 
 
 ``` r
@@ -470,18 +424,13 @@ knn_training_f <- function(
   message("-- KNN training --")
 
   n_samples <- ncol(GRset_sbst)
-  n_minority <- min(
-    table(GRset_sbst$Diagnosis)
-  )
-
+  n_minority <- min(table(GRset_sbst$Case_Cont))
   k_upper <- min(
     ceiling(1.5 * sqrt(n_samples)),
     floor(0.8 * n_minority)
   )
-
   k_upper <- max(k_upper, 3)
   k_seq <- seq(3, k_upper, by = 2)
-
   knn_grid <- expand.grid(
     kmax = k_seq,
     distance = 2,
@@ -501,7 +450,7 @@ knn_training_f <- function(
 }
 ```
 
-### `pls_training_f()`
+## Partial least squares
 
 
 ``` r
@@ -513,7 +462,6 @@ pls_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- PLS training --")
-
   pls_grid <- expand.grid(
     ncomp = 1:20
   )
@@ -531,39 +479,7 @@ pls_training_f <- function(
 }
 ```
 
-### `nb_training_f()`
-
-
-``` r
-nb_training_f <- function(
-  GRset_sbst,
-  repeats = 10,
-  number = 5,
-  sampling = NULL,
-  beta_M = "Beta"
-) {
-  message("-- Naive Bayes training --")
-
-  nb_grid <- expand.grid(
-    usekernel = c(TRUE, FALSE),
-    fL = c(0, 0.5, 1),
-    adjust = c(0.5, 1, 2, 3, 5)
-  )
-
-  .train_binary_model(
-    GRset_sbst = GRset_sbst,
-    method = "nb",
-    tune_grid = nb_grid,
-    repeats = repeats,
-    number = number,
-    sampling = sampling,
-    pre_process = c("center", "scale"),
-    beta_M = beta_M
-  )
-}
-```
-
-### `gbm_training_f()`
+## Gradient boosting
 
 
 ``` r
@@ -575,12 +491,11 @@ gbm_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- GBM training --")
-
   gbm_grid <- expand.grid(
     n.trees = c(100, 250, 500),
     interaction.depth = c(1, 2, 3),
     shrinkage = c(0.01, 0.05, 0.1),
-    n.minobsinnode = 10
+    n.minobsinnode = c(2, 3, 5)
   )
 
   .train_binary_model(
@@ -590,13 +505,13 @@ gbm_training_f <- function(
     repeats = repeats,
     number = number,
     sampling = sampling,
-    pre_process = NULL,
+    pre_process = c("zv"),
     beta_M = beta_M
   )
 }
 ```
 
-### `xgb_training_f()`
+## Extreme gradient boosting
 
 
 ``` r
@@ -608,7 +523,6 @@ xgb_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- XGBoost training --")
-
   xgb_grid <- expand.grid(
     nrounds = c(100, 250),
     max_depth = c(2, 4, 6),
@@ -632,7 +546,7 @@ xgb_training_f <- function(
 }
 ```
 
-### `nnet_training_f()`
+## Neural network
 
 
 ``` r
@@ -644,14 +558,9 @@ nnet_training_f <- function(
   beta_M = "Beta"
 ) {
   message("-- Neural Network training --")
-
   nnet_grid <- expand.grid(
     size = c(1, 3, 5, 7, 10),
-    decay = 10^seq(
-      -5,
-      -1,
-      length.out = 5
-    )
+    decay = 10^seq(-5, -1, length.out = 5)
   )
 
   .train_binary_model(
@@ -667,82 +576,37 @@ nnet_training_f <- function(
 }
 ```
 
-## Plotting helpers
-
-### `svm_plt()`
-
-Displays SVM case scores by sample group and dataset.
+## Plot settings
 
 
 ``` r
-svm_plt <- function(
-  predictions_df,
-  col_pal,
-  shape_pal
-) {
-  ggplot(
-    predictions_df,
-    aes(
-      x = Status,
-      y = Case,
-      fill = Status
-    )
-  ) +
-    geom_vline(
-      xintercept = predictions_df$Status,
-      color = "gray",
-      linewidth = 0.5,
-      alpha = 0.75
-    ) +
-    geom_hline(
-      yintercept = c(0, 0.25, 0.5, 0.75, 1),
-      linetype = "dashed",
-      color = "gray",
-      linewidth = 0.3,
-      alpha = 0.75
-    ) +
-    ggbeeswarm::geom_quasirandom(
-      aes(shape = dataset_id),
-      size = 3,
-      color = "black",
-      varwidth = TRUE,
-      width = 0.25,
-      alpha = 0.75
-    ) +
-    labs(
-      x = "Group",
-      y = "Case probability"
-    ) +
-    scale_fill_manual(
-      values = col_pal,
-      guide = guide_legend(
-        override.aes = list(
-          fill = col_pal[
-            levels(GRset_common$Status)
-          ],
-          colour = col_pal[
-            levels(GRset_common$Status)
-          ]
-        )
-      )
-    ) +
-    scale_shape_manual(
-      values = shape_pal
-    ) +
-    plot_custom_theme() +
+plot_custom_theme <- function() {
+  theme_classic() +
     theme(
-      legend.position = "none",
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1
-      )
+      legend.position = "right",
+      axis.text = element_text(size = 13),
+      axis.title = element_text(size = 15, face = "bold"),
+      legend.text = element_text(size = 10),
+      legend.title = element_text(size = 12, face = "bold"),
+      plot.title = element_text(size = 17, face = "bold", hjust = 0.5)
     )
+}
+
+make_brewer_palette <- function(f, palette = "Set2") {
+  f <- factor(f)
+  n <- nlevels(f)
+  cols <- if (n <= 2) {
+    # take first n colors from a 3-color Brewer seed
+    brewer.pal(3, palette)[seq_len(n)]
+  } else {
+    # regular Brewer behavior
+    brewer.pal(n, palette)
+  }
+  setNames(cols, levels(f))
 }
 ```
 
-### `hclust_plt()`
-
-Generates the Kabuki hierarchical-clustering heatmap.
+## Hierarchical clustering
 
 
 ``` r
@@ -755,18 +619,10 @@ hclust_plt <- function(
   dataset_cols
 ) {
   mat <- as.data.frame(betas)
-
-  meta <- as.data.frame(pheno) %>%
-    `rownames<-`(.$geo_accession)
-
+  meta <- as.data.frame(pheno) %>% `rownames<-`(.$geo_accession)
   meta <- meta[rownames(mat), ]
-
-  stopifnot(
-    identical(
-      rownames(meta),
-      rownames(mat)
-    )
-  )
+  stopifnot(identical(rownames(meta), rownames(mat)))
+  # Colour gradients.
 
   ha <- HeatmapAnnotation(
     Condition = meta$Status,
@@ -775,99 +631,56 @@ hclust_plt <- function(
     col = list(
       Condition = condition_cols,
       Dataset = dataset_cols,
-      Score = circlize::colorRamp2(
-        c(0, 0.5, 1),
-        c("#D73027", "#F7F7F7", "#1A9850")
-      )
+      Score = circlize::colorRamp2(c(0, 0.5, 1), c("#D73027", "#F7F7F7", "#1A9850"))
     ),
     na_col = "grey90",
     annotation_legend_param = list(
       Condition = list(
         title = "Condition",
-        title_gp = gpar(
-          fontsize = 10,
-          fontface = "bold"
-        ),
+        title_gp = gpar(fontsize = 10, fontface = "bold"),
         labels_gp = gpar(fontsize = 8)
       ),
       Dataset = list(
         title = "Dataset",
-        title_gp = gpar(
-          fontsize = 10,
-          fontface = "bold"
-        ),
+        title_gp = gpar(fontsize = 10, fontface = "bold"),
         labels_gp = gpar(fontsize = 8)
       ),
       Score = list(
         title = "Score",
-        title_gp = gpar(
-          fontsize = 10,
-          fontface = "bold"
-        ),
+        title_gp = gpar(fontsize = 10, fontface = "bold"),
         labels_gp = gpar(fontsize = 8)
       )
     )
   )
-
   if (scale_betas) {
     message("Scaling betas")
-
     beta_col_fun <- circlize::colorRamp2(
       c(-2, 0, 2),
       c("#2EC4B6", "#1D3557", "#FF4D8D")
     )
-
     mat <- t(scale(t(mat)))
   } else {
     message("Not scaling betas")
-
-    beta_col_fun <- circlize::colorRamp2(
-      c(0, 0.5, 1),
-      c("#8C510A", "#121111", "#01665E")
-    )
-
+    beta_col_fun <- circlize::colorRamp2(c(0, 0.5, 1), c("#8C510A", "#121111", "#01665E"))
     mat <- as.matrix(mat)
   }
-
   if (!isFALSE(target_names)) {
     all_names <- rownames(mat)
-    all_names[
-      !all_names %in% target_names
-    ] <- ""
+    all_names[!all_names %in% target_names] <- ""
+    samples_col <- setNames(meta$Status, meta$geo_accession)
+    samples_col <- setNames(condition_cols[as.character(samples_col)], names(samples_col))
 
-    samples_col <- setNames(
-      meta$Status,
-      meta$geo_accession
-    )
-
-    samples_col <- setNames(
-      col_pal[samples_col],
-      names(samples_col)
-    )
-
-    samples_col[
-      grepl("*.Array", names(samples_col))
-    ] <- col_pal["Test Kabuki"]
   } else {
     all_names <- rep("", nrow(mat))
     samples_col <- "black"
   }
-
-  pdf(
-    paste0(
-      "/PROJECTES/GENOMICS/aalegret/",
-      "Epimutations_Episignatures/Datasets/",
-      "tmp_plot.pdf"
-    ),
-    height = 5,
-    width = 5
-  )
 
   ht_plt <- Heatmap(
     t(mat),
     name = "Betas",
     col = beta_col_fun,
     top_annotation = ha,
+
     cluster_columns = TRUE,
     clustering_distance_columns = "euclidean",
     clustering_method_columns = "ward.D2",
@@ -878,238 +691,25 @@ hclust_plt <- function(
     show_column_names = TRUE,
     column_labels = all_names,
     column_names_rot = 45,
-    column_names_gp = gpar(
-      fontsize = 5,
-      col = samples_col
-    ),
+    column_names_gp = gpar(fontsize = 5, col = samples_col),
     heatmap_legend_param = list(
       title = "Betas",
-      title_gp = gpar(
-        fontsize = 12,
-        fontface = "bold"
-      ),
+      title_position = "topcenter",
+      title_gp = gpar(fontsize = 12, fontface = "bold"),
       labels_gp = gpar(fontsize = 10),
       direction = "horizontal",
       legend_width = unit(5, "cm")
     )
   )
 
-  ht_plt <- ComplexHeatmap::draw(
-    ht_plt,
-    heatmap_legend_side = "bottom",
-    annotation_legend_side = "left"
-  )
-
-  dev.off()
-
-  file.remove(
-    paste0(
-      "/PROJECTES/GENOMICS/aalegret/",
-      "Epimutations_Episignatures/Datasets/",
-      "tmp_plot.pdf"
-    )
-  )
-
   return(ht_plt)
 }
-```
-
-### `hclust_plt_williams()`
-
-Generates the Williams syndrome hierarchical-clustering heatmap.
-
-
-``` r
-hclust_plt_williams <- function(
-  betas,
-  pheno,
-  scale_betas = FALSE,
-  target_names = FALSE,
-  condition_cols
-) {
-  mat <- as.data.frame(t(betas))
-
-  meta <- as.data.frame(pheno) %>%
-    `rownames<-`(.$geo_accession)
-
-  meta <- meta[rownames(mat), ]
-
-  stopifnot(
-    identical(
-      rownames(meta),
-      rownames(mat)
-    )
-  )
-
-  ha <- HeatmapAnnotation(
-    Condition = meta$Status,
-    col = list(
-      Condition = condition_cols
-    )
-  )
-
-  if (scale_betas) {
-    message("Scaling betas")
-
-    beta_col_fun <- circlize::colorRamp2(
-      c(-2, 0, 2),
-      c("#2EC4B6", "#1D3557", "#FF4D8D")
-    )
-
-    mat <- t(scale(t(mat)))
-  } else {
-    message("Not scaling betas")
-
-    beta_col_fun <- circlize::colorRamp2(
-      c(0, 0.5, 1),
-      c("#3939e0", "#121111", "#c01313")
-    )
-
-    mat <- as.matrix(mat)
-  }
-
-  pdf(
-    paste0(
-      "/PROJECTES/GENOMICS/aalegret/",
-      "Epimutations_Episignatures/Datasets/",
-      "tmp_plot.pdf"
-    ),
-    height = 5,
-    width = 5
-  )
-
-  ht_plt <- Heatmap(
-    t(mat),
-    name = "Betas",
-    col = beta_col_fun,
-    top_annotation = ha,
-    cluster_columns = TRUE,
-    cluster_rows = TRUE,
-    show_row_names = FALSE,
-    show_column_names = FALSE,
-    heatmap_legend_param = list(
-      title = "Beta-value",
-      title_gp = gpar(
-        fontsize = 12,
-        fontface = "bold"
-      ),
-      labels_gp = gpar(fontsize = 10),
-      direction = "horizontal",
-      legend_width = unit(5, "cm")
-    )
-  )
-
-  ht_plt <- ComplexHeatmap::draw(
-    ht_plt,
-    heatmap_legend_side = "bottom",
-    annotation_legend_side = "left"
-  )
-
-  dev.off()
-
-  file.remove(
-    paste0(
-      "/PROJECTES/GENOMICS/aalegret/",
-      "Epimutations_Episignatures/Datasets/",
-      "tmp_plot.pdf"
-    )
-  )
-
-  return(ht_plt)
+save_heatmap <- function(x, meta, colours, filename) {
+  ht <- hclust_plt(x, meta, condition_cols = colours,
+                   dataset_cols = make_brewer_palette(meta$dataset_id))
+  grDevices::png(filename, width = 3600, height = 1500, res = 300)
+  on.exit(grDevices::dev.off())
+  ComplexHeatmap::draw(ht, heatmap_legend_side = "bottom",
+                       annotation_legend_side = "left")
 }
 ```
-
-### `make_brewer_palette()`
-
-Creates a named colour palette for categorical annotations.
-
-
-``` r
-make_brewer_palette <- function(
-  f,
-  palette = "Set2"
-) {
-  f <- factor(f)
-  n <- nlevels(f)
-
-  cols <- if (n <= 2) {
-    brewer.pal(
-      3,
-      palette
-    )[seq_len(n)]
-  } else {
-    brewer.pal(
-      n,
-      palette
-    )
-  }
-
-  setNames(
-    cols,
-    levels(f)
-  )
-}
-```
-
-## Kabuki-specific helpers
-
-### `beta_to_m()`
-
-Converts beta-values to M-values while constraining values away from 0 and 1.
-
-
-``` r
-beta_to_m <- function(
-  beta_matrix,
-  eps = 1e-6
-) {
-  beta <- pmin(
-    pmax(beta_matrix, eps),
-    1 - eps
-  )
-
-  log2(
-    beta / (1 - beta)
-  )
-}
-```
-
-### `perm_test()`
-
-Performs the permutation test used to compare long-read and array methylation deviations.
-
-
-``` r
-perm_test <- function(
-  x,
-  y,
-  n_perm = 10000
-) {
-  obs <- mean(x) - mean(y)
-  pooled <- c(x, y)
-
-  perm <- replicate(
-    n_perm,
-    {
-      idx <- sample(
-        length(pooled),
-        length(x)
-      )
-
-      mean(pooled[idx]) -
-        mean(pooled[-idx])
-    }
-  )
-
-  p <- mean(
-    abs(perm) >= abs(obs)
-  )
-
-  list(
-    stat = obs,
-    p_value = p
-  )
-}
-```
-
-The Williams workflow does not define additional unique named helper functions beyond `detect_pca_outliers()`, which is shown above and is also present in the shared functions file.

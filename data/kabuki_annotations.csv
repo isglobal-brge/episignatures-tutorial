@@ -1,0 +1,83 @@
+geo_accession,Subgroup,Original,Discovery_overlap
+GSM3227772,Test Kabuki No Var,NR,NO
+GSM2562797,Test Kabuki VUS,Epi_Neg,NO
+GSM2562798,Test Kabuki VUS,Epi_Neg,NO
+GSM3227780,Test Kabuki,Epi_Neg,NO
+GSM2562783,Test Kabuki VUS,Epi_Neg,NO
+GSM2562786,Test Kabuki VUS,Epi_Neg,NO
+GSM2562789,Test Kabuki VUS,Epi_Neg,NO
+GSM2562787,Test Kabuki VUS,Epi_Neg,NO
+GSM2562804,Test Kabuki VUS,Epi_Neg,NO
+GSM2562793,Test Kabuki VUS,Epi_Neg,NO
+GSM2562785,Test Kabuki VUS,Epi_Neg,NO
+GSM3227779,Test Kabuki No Var,NR,NO
+GSM3227782,Test Kabuki No Var,NR,NO
+GSM2562791,Test Kabuki VUS,Epi_Neg,NO
+GSM2562790,Test Kabuki VUS,Epi_Neg,NO
+GSM2562805,Test Kabuki VUS,Epi_Neg,NO
+GSM3227775,Test Kabuki No Var,NR,NO
+GSM2562801,Test Kabuki VUS,Epi_Neg,NO
+GSM3227786,Test Kabuki No Var,NR,NO
+GSM3227767,Test Kabuki VUS,NR,NO
+GSM2562794,Test Kabuki VUS,Epi_Neg,NO
+GSM3227791,Test Kabuki Other Genes,Epi_Neg,NO
+GSM3227785,Test Kabuki Other Genes,Epi_Neg,NO
+GSM3227783,Test Kabuki No Var,NR,NO
+GSM3227773,Test Kabuki Other Genes,NR,NO
+GSM3227788,Test Kabuki Other Genes,NR,NO
+GSM3227771,Test Kabuki No Var,NR,NO
+GSM3227765,Test Kabuki Other Genes,NR,NO
+GSM3227768,Test Kabuki VUS,NR,NO
+GSM2562788,Test Kabuki VUS,Epi_Neg,NO
+GSM3227764,Test Kabuki No Var,NR,NO
+GSM3227781,Test Kabuki No Var,NR,NO
+GSM3227789,Test Kabuki No Var,NR,YES
+GSM6736209,Test Kabuki,Epi_Borderline,NO
+GSM2562784,Test Kabuki VUS,Epi_Pos,YES
+GSM6736211,Test Kabuki,Epi_Pos,NO
+GSM2562799,Test Kabuki,Epi_Pos,YES
+GSM6736212,Test Kabuki,Epi_Pos,NO
+GSM2562808,Test Kabuki,Epi_Pos,NO
+GSM3227784,Test Kabuki No Var,NR,YES
+P02_Array,Test Kabuki,Epi_Pos,NO
+GSM2562806,Test Kabuki,Epi_Pos,NO
+GSM2562777,Train Kabuki,Epi_Pos,NO
+GSM3227766,Test Kabuki VUS,NR,YES
+P01_Array,Test Kabuki,Epi_Pos,NO
+GSM2562807,Test Kabuki VUS,Epi_Pos,YES
+GSM2562802,Test Kabuki,Epi_Pos,YES
+GSM6736208,Test Kabuki,Epi_Pos,NO
+GSM6736210,Test Kabuki,Epi_Pos,NO
+GSM3227776,Test Kabuki No Var,NR,YES
+GSM3227790,Test Kabuki,Epi_Pos,YES
+GSM2562781,Train Kabuki,Epi_Pos,YES
+P02_ONT_A,Kabuki_LR,Epi_Pos,NO
+GSM2562782,Test Kabuki VUS,Epi_Pos,YES
+GSM2562800,Test Kabuki,Epi_Pos,YES
+GSM2562775,Train Kabuki,Epi_Pos,NO
+GSM3227778,Test Kabuki,Epi_Pos,YES
+P01_PB,Kabuki_LR,Epi_Pos,NO
+GSM6736206,Test Kabuki,Epi_Pos,NO
+GSM3227792,Test Kabuki,Epi_Pos,YES
+GSM2562776,Train Kabuki,Epi_Pos,YES
+GSM2562771,Train Kabuki,Epi_Pos,YES
+GSM2562772,Train Kabuki,Epi_Pos,YES
+GSM2562779,Train Kabuki,Epi_Pos,NO
+GSM2562773,Train Kabuki,Epi_Pos,YES
+P02_PB,Kabuki_LR,Epi_Pos,NO
+GSM2562795,Test Kabuki,Epi_Pos,YES
+GSM2562774,Train Kabuki,Epi_Pos,YES
+GSM3227774,Test Kabuki,Epi_Pos,NO
+GSM3227787,Test Kabuki,Epi_Pos,YES
+P01_ONT_A,Kabuki_LR,Epi_Pos,NO
+GSM2562792,Test Kabuki,Epi_Pos,YES
+GSM3227770,Test Kabuki,Epi_Pos,YES
+P02_ONT_WGS,Kabuki_LR,Epi_Pos,NO
+GSM2562796,Test Kabuki,Epi_Pos,NO
+GSM2562780,Train Kabuki,Epi_Pos,NO
+GSM3227769,Test Kabuki,Epi_Pos,YES
+GSM2562803,Test Kabuki,Epi_Pos,YES
+GSM3227777,Test Kabuki,Epi_Pos,YES
+GSM2562778,Train Kabuki,Epi_Pos,YES
+P01_ONT_WGS,Kabuki_LR,Epi_Pos,NO
+GSM6736207,Test Kabuki,Epi_Pos,NO

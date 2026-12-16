@@ -1,27 +1,5 @@
 # Setup and Data Organization {#setup-data}
 
-## Folder structure
-
-Use one folder per disorder and dataset, with separate folders for raw data, tables, and figures.
-
-```text
-Williams/
-  GSE119778/
-    IDATs/
-    Tables/
-    Figures/
-  GSE66552/
-    IDATs/
-    Tables/
-    Figures/
-
-Kabuki/
-  GSE97362/
-  GSE116300/
-  GSE218186/
-  PMID41225292/
-```
-
 ## Required packages
 
 Install the required Bioconductor and CRAN packages once before running the tutorial.
@@ -34,16 +12,18 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 BiocManager::install(c(
   "GEOquery", "minfi", "limma", "FlowSorted.Blood.EPIC",
   "ComplexHeatmap", "S4Vectors", "SummarizedExperiment",
-  "Biobase", "maxprobes"
+  "Biobase", "IlluminaHumanMethylation450kanno.ilmn12.hg19",
+  "IlluminaHumanMethylation450kmanifest"
 ))
 
 install.packages(c(
   "tidyverse", "caret", "doParallel", "e1071", "glmnet",
-  "ranger", "kknn", "pls", "klaR", "gbm", "xgboost",
-  "nnet", "data.table", "ggrepel", "ggpubr", "ggbeeswarm",
+  "ranger", "kknn", "pls", "gbm", "xgboost",
+  "nnet", "remotes", "ggrepel", "ggbeeswarm",
   "pals", "readxl", "openxlsx", "RColorBrewer", "patchwork",
-  "pROC", "bookdown"
+  "pROC", "bookdown", "bslib", "downlit", "xml2", "circlize", "foreach"
 ))
+remotes::install_github("markgene/maxprobes")
 ```
 
 ## Load packages and functions
@@ -65,7 +45,8 @@ source("scripts/functions_TutorialEpis.R")
 The analysis scripts use dataset-specific directories. Adapt `project_root` to the local installation.
 
 ```{r define-paths, eval=FALSE}
-project_root <- "path/to/project"
+Sys.setenv(EPI_ROOT = "path/to/project")
+project_root <- Sys.getenv("EPI_ROOT")
 
 geo_ID <- "GSE119778"
 path_save <- file.path(project_root, "Williams", geo_ID)

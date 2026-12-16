@@ -2,6 +2,8 @@
 
 The array workflows use the same main preprocessing steps before DMP analysis or classification.
 
+The steps below follow the GSE119778 preprocessing script. To run it in one step, use `source("scripts/Williams_preprocessing.R")`. The shared wrapper is an alternative for processing other cohorts.
+
 ## Read IDAT files
 
 ```{r read-idats, eval=FALSE}
@@ -48,6 +50,9 @@ predSex <- as.data.frame(minfi::getSex(MSet)) %>%
     )
   ) %>%
   dplyr::select(geo_accession, predSex)
+
+RGset$predSex <- predSex$predSex[match(RGset$geo_accession, predSex$geo_accession)]
+table(RGset$Sex, RGset$predSex)
 ```
 
 ## Normalisation and probe filtering
@@ -55,7 +60,7 @@ predSex <- as.data.frame(minfi::getSex(MSet)) %>%
 The Williams discovery workflow uses functional normalisation. The Kabuki preprocessing scripts use the normalisation specified for each dataset.
 
 ```{r normalisation-filtering, eval=FALSE}
-GRset <- minfi::preprocessFunnorm(RGset, sex = RGset$predSex)
+GRset <- minfi::preprocessFunnorm(RGset, sex = RGset$Sex)
 
 GRset <- minfi::dropLociWithSnps(GRset, maf = 0.01)
 GRset <- maxprobes::dropXreactiveLoci(GRset)
@@ -63,18 +68,6 @@ GRset <- maxprobes::dropXreactiveLoci(GRset)
 detP_flt <- detP[rownames(GRset), GRset$idat_name]
 keep <- rowSums(detP_flt < 0.01) == ncol(GRset)
 GRset <- GRset[keep, ]
-```
-
-The shared helper can perform these steps using functional, noob, or quantile normalisation:
-
-```{r preprocessing-wrapper, eval=FALSE}
-GRset <- read_idat_minfi(
-  path_idat = path_idat,
-  pheno = pheno,
-  estimate_cell_counts = TRUE,
-  dataset_name = geo_ID,
-  process_meth = "funnorm"
-)
 ```
 
 ## Blood-cell composition
@@ -91,36 +84,26 @@ cell_estimates <- estimateCellCounts2(
   probeSelect = "IDOL",
   cellTypes = c("CD8T", "CD4T", "NK", "Bcell", "Mono", "Neu")
 )
+
+saveRDS(GRset, file.path(path_save, "GRset_GSE119778.rds"))
+as.data.frame(cell_estimates$prop) %>%
+  rownames_to_column("geo_accession") %>%
+  dplyr::mutate(geo_accession = sub("_.*", "", geo_accession)) %>%
+  write_csv(file.path(path_save, "Tables", "CellCounts_GSE119778.csv"))
 ```
 
-## PCA for technical structure and outlier selection
+## Using the shared wrapper
 
-The Williams workflow performs PCA using the 10,000 most variable autosomal CpGs among controls. PC1 and PC2 are then used to flag unusual samples within case/control groups.
+The shared helper can perform these steps using functional, noob, or quantile normalisation:
 
-```{r pca-qc, eval=FALSE}
-annots <- array_annots(GRset)
-rowData(GRset) <- annots[rownames(GRset), ]
-
-GRset_noXY <- GRset[!rowData(GRset)$chr %in% c("chrX", "chrY"), ]
-
-variance_betas <- apply(
-  minfi::getM(GRset_noXY[, GRset_noXY$Case_Cont == "Control"]),
-  1,
-  var
+```{r preprocessing-wrapper, eval=FALSE}
+GRset <- read_idat_minfi(
+  path_idat = path_idat,
+  pheno = pheno,
+  estimate_cell_counts = TRUE,
+  dataset_name = geo_ID,
+  process_meth = "funnorm"
 )
-
-top_var <- sort(variance_betas, decreasing = TRUE)[1:10000]
-
-pca_res <- prcomp(
-  t(minfi::getBeta(GRset_noXY[names(top_var), ])),
-  scale. = TRUE
-)
-
-pca_df <- as.data.frame(pca_res$x[, 1:2]) %>%
-  tibble::rownames_to_column("geo_accession") %>%
-  dplyr::left_join(as.data.frame(colData(GRset_noXY)), by = "geo_accession")
-
-outliers_df <- detect_pca_outliers(pca_df, conf_level = 0.95)
 ```
 
-Samples flagged as PCA outliers and the additional randomly selected hold-outs are excluded from Williams DMP discovery and feature selection.
+The wrapper uses predicted sex for functional normalisation. The GSE119778 script uses the recorded sex after checking concordance. Continue to the [Williams workflow](#williams) for exploratory PCA and selection of the validation samples.

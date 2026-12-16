@@ -3,7 +3,7 @@
 This tutorial is a practical companion to the chapter on DNA methylation episignatures in rare disorders. It uses public datasets to illustrate two complementary workflows:
 
 1. **Williams syndrome**: de novo episignature discovery, feature selection, classifier training, and validation.
-2. **Kabuki syndrome**: evaluation of an established episignature across independent array and long-read methylation datasets.
+2. **Kabuki syndrome**: evaluation of an established episignature in held-out array samples and matched long-read profiles.
 
 ## Core concepts
 
@@ -18,7 +18,7 @@ A **classifier score** is the numerical output of a trained model. In this tutor
 Illumina methylation arrays measure methylation at predefined CpG sites. Two representations are used:
 
 - **Beta-values** range from 0 to 1 and are convenient for visualisation and interpretation.
-- **M-values** are a logit transformation of beta-values and are used for differential methylation modelling [@du2010comparison].
+- **M-values** are a logit transformation of beta-values and are used for differential methylation modelling [@du2010comparison]. In the Williams workflow we clip β-values to [10⁻⁶, 1 − 10⁻⁶] before taking the base-2 logit.
 
 ## Discovery and testing
 
