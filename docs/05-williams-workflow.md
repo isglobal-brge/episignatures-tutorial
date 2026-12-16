@@ -19,8 +19,10 @@ GRset <- readRDS(file.path(path_save, "GRset_GSE119778.rds"))
 external <- readRDS(file.path(project_root, "Williams", "GSE66552", "GRset_GSE66552.rds"))
 cells <- read_csv(file.path(tables, "CellCounts_GSE119778.csv"), show_col_types = FALSE)
 ids <- sample_info(GRset)$geo_accession
-stopifnot(!anyDuplicated(cells$geo_accession), all(ids %in% cells$geo_accession),
-          all(c("CD8T", "CD4T", "NK", "Bcell", "Mono", "Neu") %in% names(cells)))
+stopifnot(
+  !anyDuplicated(cells$geo_accession), all(ids %in% cells$geo_accession),
+  all(c("CD8T", "CD4T", "NK", "Bcell", "Mono", "Neu") %in% names(cells))
+)
 for (nm in c("CD8T", "CD4T", "NK", "Bcell", "Mono", "Neu")) {
   colData(GRset)[[nm]] <- cells[[nm]][match(ids, cells$geo_accession)]
 }
@@ -119,7 +121,7 @@ rm(m_values)
 
 ## Set aside the internal validation samples
 
-Within each group, flag samples whose squared Mahalanobis distance in PC1 and PC2 exceeds the 95th percentile of a chi-squared distribution with two degrees of freedom. Hold these out along with five randomly selected samples per group. The chapter used 27 cases and 27 controls for discovery and seven of each for validation.
+Within each group, flag samples whose squared Mahalanobis distance in PC1 and PC2 exceeds the 95th percentile of a chi-squared distribution with two degrees of freedom. Hold these out along with five randomly selected samples per group. The chapter used 28 cases and 25 controls for discovery and 6 cases and 9 controls for validation.
 
 Keep both original split files in `Tables/` to reproduce that partition. If neither exists, the code saves a new split. A different split can change the CpG counts and classifier scores.
 
@@ -130,14 +132,19 @@ val_file <- file.path(tables, "KeepOut_Validation_GSE119778.xlsx")
 if (file.exists(out_file) != file.exists(val_file)) stop("Supply both split files or neither.")
 if (!file.exists(val_file)) {
   flagged <- detect_pca_outliers(pca_df)
-  random <- flagged %>% dplyr::filter(!outside) %>% dplyr::group_by(Case_Cont) %>%
-    dplyr::slice_sample(n = 5) %>% dplyr::ungroup()
+  random <- flagged %>%
+    dplyr::filter(!outside) %>%
+    dplyr::group_by(Case_Cont) %>%
+    dplyr::slice_sample(n = 5) %>%
+    dplyr::ungroup()
   keep <- c("geo_accession", "Case_Cont", "D2", "outside")
   openxlsx::write.xlsx(flagged[flagged$outside, keep], out_file)
   openxlsx::write.xlsx(random[, keep], val_file)
 }
-held <- c(readxl::read_excel(out_file)$geo_accession,
-          readxl::read_excel(val_file)$geo_accession)
+held <- c(
+  readxl::read_excel(out_file)$geo_accession,
+  readxl::read_excel(val_file)$geo_accession
+)
 stopifnot(!anyDuplicated(held), all(held %in% ids))
 print(table(GRset$Case_Cont, held_out = ids %in% held))
 GRset_Discovery <- GRset[auto, !ids %in% held]
@@ -159,8 +166,10 @@ b <- getBeta(GRset_Discovery)
 is_case <- GRset_Discovery$Case_Cont == "Case"
 fit <- limma::eBayes(limma::lmFit(beta_to_m(b), design))
 tt <- limma::topTable(fit, coef = "Case_ContCase", number = Inf, adjust.method = "BH")
-deltaBeta <- tibble(id = rownames(b),
-  deltaBeta = rowMeans(b[, is_case]) - rowMeans(b[, !is_case]))
+deltaBeta <- tibble(
+  id = rownames(b),
+  deltaBeta = rowMeans(b[, is_case]) - rowMeans(b[, !is_case])
+)
 tt_annot <- tt %>%
   rownames_to_column(var = "id") %>%
   dplyr::left_join(deltaBeta, by = "id") %>%
@@ -254,8 +263,10 @@ tt_flt_Imp$shared <- tt_flt_Imp$id %in% rownames(external)
 openxlsx::write.xlsx(tt_flt_Imp, file.path(tables, "Selected_before_matching.xlsx"))
 panel <- dplyr::filter(tt_flt_Imp, shared)
 openxlsx::write.xlsx(panel, file.path(tables, "EpisignatureCpGs_GSE119778.xlsx"))
-print(c(ranked = nrow(tt_flt), decorrelated = nrow(beta_values) - length(rm_CpG),
-        selected = nrow(tt_flt_Imp), shared = nrow(panel)))
+print(c(
+  ranked = nrow(tt_flt), decorrelated = nrow(beta_values) - length(rm_CpG),
+  selected = nrow(tt_flt_Imp), shared = nrow(panel)
+))
 cpg <- panel$id
 stopifnot(length(cpg) > 1, !anyDuplicated(cpg))
 ```
@@ -286,25 +297,34 @@ meta <- purrr::imap_dfr(groups, function(g, split) {
   label <- if (split == "E") {
     recode_diagnosis <- c("WS" = "Williams", "TD control" = "Control", "Dup7" = "Dup7")
     unname(recode_diagnosis[as.character(d$Diagnosis)])
-  } else ifelse(d$Case_Cont == "Case", "Williams", "Control")
+  } else {
+    ifelse(d$Case_Cont == "Case", "Williams", "Control")
+  }
   stopifnot(!anyNA(label))
-  tibble(geo_accession = d$geo_accession, split = split,
-         Status = paste(label, split, sep = "_"),
-         dataset_id = if (split == "E") "GSE66552" else "GSE119778")
+  tibble(
+    geo_accession = d$geo_accession, split = split,
+    Status = paste(label, split, sep = "_"),
+    dataset_id = if (split == "E") "GSE66552" else "GSE119778"
+  )
 })
 meta$Status <- factor(meta$Status, levels = names(col_pal))
 all_beta <- do.call(rbind, unname(x))
-stopifnot(identical(rownames(all_beta), meta$geo_accession),
-          !anyDuplicated(meta$geo_accession), !anyNA(meta$Status), all(is.finite(all_beta)))
+stopifnot(
+  identical(rownames(all_beta), meta$geo_accession),
+  !anyDuplicated(meta$geo_accession), !anyNA(meta$Status), all(is.finite(all_beta))
+)
 pc <- prcomp(beta_to_m(x$D), center = TRUE, scale. = TRUE)
 scores <- predict(pc, newdata = beta_to_m(all_beta))
 pct <- round(100 * pc$sdev^2 / sum(pc$sdev^2), 2)
 p <- ggplot(dplyr::bind_cols(meta, as.data.frame(scores[, 1:2])), aes(PC1, PC2)) +
   geom_point(aes(fill = Status, shape = dataset_id), size = 2.5) +
   scale_fill_manual(values = col_pal, guide = guide_legend(override.aes = list(shape = 21))) +
-  scale_shape_manual(values = shape_pal) + plot_custom_theme() +
-  labs(x = sprintf("PC1 (%.2f%%)", pct[1]), y = sprintf("PC2 (%.2f%%)", pct[2]),
-       fill = "Condition", shape = "Dataset")
+  scale_shape_manual(values = shape_pal) +
+  plot_custom_theme() +
+  labs(
+    x = sprintf("PC1 (%.2f%%)", pct[1]), y = sprintf("PC2 (%.2f%%)", pct[2]),
+    fill = "Condition", shape = "Dataset"
+  )
 ggsave(file.path(path_figures, "Projection.png"), p, width = 7, height = 5)
 ```
 
@@ -326,7 +346,7 @@ set.seed(123)
 for (assay_name in c("Beta", "M")) {
   for (algorithm in names(trainers)) {
     model <- trainers[[algorithm]](groups$D, repeats = 10, number = 5,
-                                  beta_M = assay_name)
+      beta_M = assay_name)
     model$algorithm_name <- algorithm
     model$beta_M <- assay_name
     mods[[paste(algorithm, assay_name, sep = "_")]] <- model
@@ -346,13 +366,18 @@ predictions_df <- purrr::map_dfr(mods, function(model) {
   stopifnot(identical(colnames(x_new), model$coefnames))
   prob <- predict(model, newdata = as.data.frame(x_new), type = "prob")
   stopifnot("Case" %in% names(prob), all(is.finite(prob$Case)))
-  dplyr::mutate(meta, Case = prob$Case, Algorithm = paste0(model$algorithm_name, "_training_f"),
-         beta_M = model$beta_M, positive = Case >= 0.5)
+  dplyr::mutate(meta,
+    Case = prob$Case, Algorithm = paste0(model$algorithm_name, "_training_f"),
+    beta_M = model$beta_M, positive = Case >= 0.5
+  )
 })
-counts <- predictions_df %>% dplyr::filter(split != "D") %>%
+counts <- predictions_df %>%
+  dplyr::filter(split != "D") %>%
   dplyr::count(Algorithm, beta_M, Status, positive, name = "profiles")
-openxlsx::write.xlsx(list(Predictions = predictions_df, Validation = counts),
-                     file.path(tables, "Classification_predictions_GSE119778.xlsx"))
+openxlsx::write.xlsx(
+  list(Predictions = predictions_df, Validation = counts),
+  file.path(tables, "Classification_predictions_GSE119778.xlsx")
+)
 plt_svm <- predictions_df %>%
   dplyr::mutate(
     Algorithm = paste0(sub("_training_f", "_", Algorithm), beta_M),
